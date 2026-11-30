@@ -8,7 +8,7 @@
         * { box-sizing: border-box; }
         body {
             font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-            max-width: 1050px;
+            max-width: 1380px;
             margin: 0 auto;
             padding: 16px 20px 60px;
             line-height: 1.6;
@@ -84,6 +84,173 @@
             cursor: pointer;
         }
         .timer-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
+        .layout-toggle-wrap {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: auto;
+        }
+        .layout-btn {
+            padding: 6px 11px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            background: #EDF2F7;
+            color: #2D3748;
+            cursor: pointer;
+        }
+        .layout-btn.active {
+            background: #2B6CB0;
+            color: #fff;
+            border-color: #2B6CB0;
+        }
+
+        /* 메인 2분할 (좌: 문제 영역, 우: 타이머+문항박스) */
+        .main-layout {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+        #test-container.two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: start;
+        }
+        #test-container.two-col .question-wrapper {
+            margin-bottom: 0;
+            padding: 14px;
+        }
+        #test-container.two-col .content-area { margin-right: 12px; }
+        #test-container.two-col .score-area { width: 82px; }
+
+        /* 우측 고정 사이드 박스 */
+        .side-panel {
+            width: 295px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 112px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .side-timer-card {
+            background: #1A365D;
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+        .side-timer-card.warning { background: #C53030; animation: pulse 1.2s infinite; }
+        .timer-row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            font-weight: bold;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .timer-row-clock {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: #BEE3F8;
+            margin-top: 6px;
+        }
+        .timer-row-btns {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .timer-row-btns .timer-btn { flex: 1; padding: 4px 8px; }
+
+        .omr-card {
+            background: #fff;
+            border: 1px solid #CBD5E0;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .omr-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #2D3748;
+        }
+        .omr-unsolved-badge {
+            font-size: 12px;
+            color: #C05621;
+            background: #FEEBC8;
+            padding: 2px 7px;
+            border-radius: 10px;
+        }
+        .omr-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px;
+            max-height: 440px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .omr-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            border: 1px solid #CBD5E0;
+            transition: 0.12s;
+            gap: 4px;
+        }
+        .omr-item:hover { filter: brightness(0.96); }
+        .omr-item.unanswered {
+            background: #FFFBEB;
+            border-color: #F6AD55;
+            color: #9C4221;
+        }
+        .omr-item.answered {
+            background: #EBF8FF;
+            border-color: #63B3ED;
+            color: #2B6CB0;
+        }
+        .omr-item.graded-ok {
+            background: #F0FFF4;
+            border-color: #68D391;
+            color: #276749;
+        }
+        .omr-item.graded-no {
+            background: #FFF5F5;
+            border-color: #FC8181;
+            color: #C53030;
+        }
+        .omr-num { font-weight: bold; flex-shrink: 0; }
+        .omr-val {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        @media (max-width: 1020px) {
+            .main-layout { flex-direction: column; }
+            .side-panel { width: 100%; position: static; }
+            #test-container.two-col { grid-template-columns: 1fr; }
+        }
 
         .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
         button.ctrl-btn {
@@ -312,7 +479,10 @@
 
         @media print {
             body { padding: 0; margin: 0; background: #fff; max-width: 100%; }
-            .controls, .status-bar, .panel-box, .badge-wrong { display: none !important; }
+            .controls, .status-bar, .panel-box, .badge-wrong, .side-panel { display: none !important; }
+            .main-layout { display: block; }
+            #test-container.two-col { display: block; }
+            #test-container.two-col .question-wrapper { margin-bottom: 26px; padding: 0; }
             .print-header { border: none; padding: 0; margin-bottom: 18px; }
             .question-wrapper { padding: 0; border: none !important; background: none !important; margin-bottom: 26px; }
             body.print-mode-questions .answer-box { display: none !important; }
@@ -338,11 +508,9 @@
                 <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
             </select>
             <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
-            <div class="timer-box" id="timer-box">
-                <span>⏱️ 시험시간 1시간 30분 | 남은시간</span>
-                <span class="timer-time" id="timer-display">90:00</span>
-                <button class="timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
-                <button class="timer-btn" onclick="resetTimer()">리셋</button>
+            <div class="layout-toggle-wrap">
+                <button type="button" class="layout-btn active" id="btn-layout-1" onclick="setColumnLayout(1)">📄 1단 보기</button>
+                <button type="button" class="layout-btn" id="btn-layout-2" onclick="setColumnLayout(2)">📰 2단 보기</button>
             </div>
         </div>
     </div>
@@ -374,34 +542,63 @@
     <div id="history-content"></div>
 </div>
 
-<div class="print-header">
-    <div class="print-header-title">전기공사산업기사 과정평가형 외부평가(1차) 모의고사</div>
-    <table class="header-table">
-        <tr>
-            <th width="14%">시험일자</th>
-            <th width="14%">모듈/회차</th>
-            <th width="14%">시험시간</th>
-            <th width="18%">학번 / 성명</th>
-            <th width="15%">총 점</th>
-            <th width="25%">확인 (감독/교사)</th>
-        </tr>
-        <tr>
-            <td id="header-date"></td>
-            <td id="header-round">1회차</td>
-            <td>1시간 30분 (90분)</td>
-            <td id="header-student">&nbsp;</td>
-            <td id="header-total-score" style="font-weight:bold; font-size:1.1em;"></td>
-            <td>&nbsp;</td>
-        </tr>
-    </table>
-    <div class="exam-blueprint">
-        <span><strong>출제 구성 (총 40문항 / 100점)</strong>: 진위형 2문항(4점) · 연결형 2문항(4점) · 4지선다형 26문항(52점) · 단답형 5문항(20점) · 계산형 5문항(20점)</span>
-        <span id="header-scope-text">출제 범위: 전체 10개 NCS 모듈</span>
-    </div>
-</div>
+<div class="main-layout">
+    <div class="main-content">
+        <div class="print-header">
+            <div class="print-header-title">전기공사산업기사 과정평가형 외부평가(1차) 모의고사</div>
+            <table class="header-table">
+                <tr>
+                    <th width="14%">시험일자</th>
+                    <th width="14%">모듈/회차</th>
+                    <th width="14%">시험시간</th>
+                    <th width="18%">학번 / 성명</th>
+                    <th width="15%">총 점</th>
+                    <th width="25%">확인 (감독/교사)</th>
+                </tr>
+                <tr>
+                    <td id="header-date"></td>
+                    <td id="header-round">1회차</td>
+                    <td>1시간 30분 (90분)</td>
+                    <td id="header-student">&nbsp;</td>
+                    <td id="header-total-score" style="font-weight:bold; font-size:1.1em;"></td>
+                    <td>&nbsp;</td>
+                </tr>
+            </table>
+            <div class="exam-blueprint">
+                <span><strong>출제 구성 (총 40문항 / 100점)</strong>: 진위형 2문항(4점) · 연결형 2문항(4점) · 4지선다형 26문항(52점) · 단답형 5문항(20점) · 계산형 5문항(20점)</span>
+                <span id="header-scope-text">출제 범위: 전체 10개 NCS 모듈</span>
+            </div>
+        </div>
 
-<div id="test-container">
-    <div class="loading-box">⏳ 문제은행 서버에 연결하고 있습니다...</div>
+        <div id="test-container">
+            <div class="loading-box">⏳ 문제은행 서버에 연결하고 있습니다...</div>
+        </div>
+    </div>
+
+    <aside class="side-panel">
+        <div class="side-timer-card" id="timer-box">
+            <div class="timer-row-top">
+                <span>⏱️ 시험시간 1시간 30분</span>
+                <span class="timer-time" id="timer-display">90:00</span>
+            </div>
+            <div class="timer-row-clock">
+                <span>🕒 현재시간</span>
+                <span id="clock-display" style="font-family:Consolas,monospace; font-weight:bold;">--:--:--</span>
+            </div>
+            <div class="timer-row-btns">
+                <button class="timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
+                <button class="timer-btn" onclick="resetTimer()">리셋</button>
+            </div>
+        </div>
+
+        <div class="omr-card">
+            <div class="omr-header">
+                <span>📋 문항 현황</span>
+                <span class="omr-unsolved-badge" id="omr-summary">미풀이 0 / 0</span>
+            </div>
+            <div class="omr-grid" id="omr-grid"></div>
+        </div>
+    </aside>
 </div>
 
 <script>
@@ -574,6 +771,7 @@
             currentExamId = res.examId;
             currentQuestions = res.questions || [];
             renderQuestions();
+            renderOmrPanel();
             updateStatusUI();
             resetTimer();
             window.scrollTo(0, 0);
@@ -778,6 +976,7 @@
             document.getElementById('btn-timer-toggle').textContent = '재개';
             document.getElementById('header-total-score').textContent = `${res.totalScore}점`;
             updateStatusUI();
+            updateOmrPanel();
             renderHistoryTable();
 
             alert(`채점이 완료되었습니다!\n\n총점: ${res.totalScore}점 / ${res.maxScore}점 (${Math.round(res.totalScore / res.maxScore * 100)}%)\n정답: ${res.correctCount}문항 | 오답: ${res.wrongCount}문항`);
@@ -906,6 +1105,122 @@
         document.body.classList.add('print-mode-answers');
         window.print();
     }
+
+    // ==========================================
+    // 🖥️ 1단/2단 보기, 현재시간, 우측 문항박스(OMR)
+    // ==========================================
+    function setColumnLayout(cols) {
+        const container = document.getElementById('test-container');
+        const b1 = document.getElementById('btn-layout-1');
+        const b2 = document.getElementById('btn-layout-2');
+        if (cols === 2) {
+            container.classList.add('two-col');
+            b1.classList.remove('active');
+            b2.classList.add('active');
+        } else {
+            container.classList.remove('two-col');
+            b1.classList.add('active');
+            b2.classList.remove('active');
+        }
+    }
+
+    function updateClock() {
+        const el = document.getElementById('clock-display');
+        if (!el) return;
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function getUserAnswerPreview(q, index) {
+        if (q.type === 'ox') {
+            const c = document.querySelector(`input[name="q${index}"]:checked`);
+            return c ? { answered: true, text: c.value } : { answered: false, text: '미풀이' };
+        }
+        if (q.type === 'choice') {
+            const c = document.querySelector(`input[name="q${index}"]:checked`);
+            if (!c) return { answered: false, text: '미풀이' };
+            return { answered: true, text: CIRCLED_NUMS[parseInt(c.value, 10)] };
+        }
+        if (q.type === 'match') {
+            const picks = q.left.map((_, lIdx) => {
+                const sel = document.getElementById(`match-${index}-${lIdx}`);
+                return sel && sel.value !== '' ? parseInt(sel.value, 10) : -1;
+            });
+            const filled = picks.filter(v => v >= 0).length;
+            if (filled === 0) return { answered: false, text: '미풀이' };
+            if (filled < q.left.length) return { answered: false, text: `${filled}/${q.left.length}` };
+            return { answered: true, text: picks.map(v => KOREAN_NUMS[v]).join('') };
+        }
+        if (q.type === 'short') {
+            const el = document.getElementById(`short-input-${index}`);
+            const v = el ? el.value.trim() : '';
+            if (!v) return { answered: false, text: '미풀이' };
+            return { answered: true, text: v.length > 7 ? v.slice(0, 6) + '…' : v };
+        }
+        if (q.type === 'calc') {
+            const el = document.getElementById(`calc-ans-${index}`);
+            const v = el ? el.value.trim() : '';
+            if (!v) return { answered: false, text: '미풀이' };
+            const txt = q.unit ? `${v}${q.unit}` : v;
+            return { answered: true, text: txt.length > 7 ? txt.slice(0, 6) + '…' : txt };
+        }
+        return { answered: false, text: '미풀이' };
+    }
+
+    function renderOmrPanel() {
+        const grid = document.getElementById('omr-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        currentQuestions.forEach((_, index) => {
+            const item = document.createElement('div');
+            item.className = 'omr-item unanswered';
+            item.id = `omr-item-${index}`;
+            item.onclick = () => {
+                const target = document.getElementById(`q-wrap-${index}`);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            item.innerHTML = `<span class="omr-num">${index + 1}번</span><span class="omr-val">미풀이</span>`;
+            grid.appendChild(item);
+        });
+        updateOmrPanel();
+    }
+
+    function updateOmrPanel() {
+        const summary = document.getElementById('omr-summary');
+        let unsolved = 0;
+        currentQuestions.forEach((q, index) => {
+            const item = document.getElementById(`omr-item-${index}`);
+            const wrap = document.getElementById(`q-wrap-${index}`);
+            if (!item) return;
+            const prev = getUserAnswerPreview(q, index);
+            if (!prev.answered) unsolved++;
+
+            item.classList.remove('unanswered', 'answered', 'graded-ok', 'graded-no');
+            if (isGraded && wrap) {
+                item.classList.add(wrap.classList.contains('graded-correct') ? 'graded-ok' : 'graded-no');
+            } else {
+                item.classList.add(prev.answered ? 'answered' : 'unanswered');
+            }
+            const valEl = item.querySelector('.omr-val');
+            if (valEl) valEl.textContent = prev.text;
+        });
+        if (summary) {
+            summary.textContent = `미풀이 ${unsolved} / ${currentQuestions.length}`;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const tc = document.getElementById('test-container');
+        if (tc) {
+            tc.addEventListener('change', updateOmrPanel);
+            tc.addEventListener('input', updateOmrPanel);
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    });
 
     window.onload = initApp;
 </script>
