@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전기공사산업기사 과정평가형 1차 외부평가 통합 문제은행 CBT</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 16px 20px 60px;
+            line-height: 1.6;
+            color: #222;
+            background: #F8FAFC;
+        }
+
+        /* 상단 고정 컨트롤 바 */
+        .controls {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(6px);
+            padding: 12px 14px;
+            border-bottom: 2px solid #CBD5E0;
+            margin-bottom: 18px;
+            z-index: 100;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .controls-row + .controls-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #EDF2F7;
+        }
+        .module-select-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .module-select-wrap label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2D3748;
+        }
+        select.module-select {
+            padding: 7px 12px;
+            font-size: 14px;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            background: #fff;
+            font-weight: bold;
+            color: #1A202C;
+            cursor: pointer;
+        }
+
+        /* 타이머 배지 */
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1A365D;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .timer-box.warning { background: #C53030; animation: pulse 1.2s infinite; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        .timer-time {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+        .timer-btn {
+            padding: 3px 8px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .timer-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        button.ctrl-btn {
+            padding: 8px 13px;
+            font-size: 13.5px;
+            cursor: pointer;
+            background-color: #4A5568;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.15s;
+        }
+        button.ctrl-btn:hover { background-color: #2D3748; }
+        .btn-grade { background-color: #38A169 !important; }
+        .btn-grade:hover { background-color: #2F855A !important; }
+        .btn-wrong-filter { background-color: #D69E2E !important; }
+        .btn-wrong-filter:hover { background-color: #B7791F !important; }
+        .btn-wrong-practice { background-color: #805AD5 !important; }
+        .btn-wrong-practice:hover { background-color: #6B46C1 !important; }
+        .btn-history { background-color: #319795 !important; }
+        .btn-history:hover { background-color: #2C7A7B !important; }
+        .btn-answer { background-color: #E53E3E !important; }
+        .btn-answer:hover { background-color: #C53030 !important; }
+        .btn-print-q { background-color: #3182CE !important; }
+        .btn-print-q:hover { background-color: #2B6CB0 !important; }
+        .btn-print-a { background-color: #DD6B20 !important; }
+        .btn-print-a:hover { background-color: #C05621 !important; }
+
+        /* 상태 안내 배너 및 통계 패널 */
+        .status-bar {
+            background: #EDF2F7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            border-left: 5px solid #3182CE;
+        }
+        .panel-box {
+            display: none;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E0;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .panel-box.open { display: block; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 8px;
+        }
+        .panel-header h3 { margin: 0; font-size: 16px; color: #2D3748; }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+            background: #fff;
+        }
+        .history-table th, .history-table td {
+            border: 1px solid #CBD5E0;
+            padding: 8px 6px;
+            text-align: center;
+        }
+        .history-table th { background: #EDF2F7; }
+        .badge-wrong {
+            display: inline-block;
+            background: #FED7D7;
+            color: #9B2C2C;
+            font-size: 11.5px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: bold;
+        }
+        .badge-module {
+            display: inline-block;
+            background: #EBF8FF;
+            color: #2B6CB0;
+            border: 1px solid #BEE3F8;
+            font-size: 11.5px;
+            padding: 1px 7px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: bold;
+        }
+
+        /* 인쇄용 헤더 표 */
+        .print-header {
+            width: 100%;
+            margin-bottom: 24px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+        .print-header-title {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #000;
+        }
+        .header-table th, .header-table td {
+            border: 1px solid #000;
+            text-align: center;
+            vertical-align: middle;
+            padding: 6px 5px;
+            font-size: 13.5px;
+        }
+        .header-table tr:first-child th {
+            border-bottom: 3px double #000;
+            background: #F7FAFC;
+        }
+        .exam-blueprint {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #4A5568;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* 문제 카드 레이아웃 */
+        .question-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 22px;
+            page-break-inside: avoid;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background: #fff;
+            transition: 0.2s;
+        }
+        .question-wrapper.graded-correct { background-color: #F0FFF4; border-color: #68D391; }
+        .question-wrapper.graded-wrong { background-color: #FFF5F5; border-color: #FC8181; }
+        .question-wrapper.hidden-by-filter { display: none !important; }
+
+        .content-area { flex: 1; margin-right: 22px; min-width: 0; }
+        .score-area { width: 105px; text-align: center; flex-shrink: 0; padding-top: 4px; }
+
+        .q-header { margin: 0 0 10px 0; font-size: 1.04em; font-weight: bold; color: #1A202C; }
+        .q-box {
+            border: 1px solid #2D3748;
+            padding: 15px 18px;
+            min-height: 50px;
+            font-size: 1.02em;
+            background: #fff;
+            border-radius: 4px;
+            white-space: pre-line;
+        }
+
+        .type-label { font-size: 0.92em; font-weight: bold; display: block; margin-bottom: 5px; color: #2D3748; }
+        .score-area table { width: 100%; border-collapse: collapse; background: #fff; }
+        .score-area th, .score-area td { border: 1px solid #000; padding: 6px 0; text-align: center; font-size: 0.95em; }
+        .earned-score.correct { color: #2F855A; font-weight: bold; }
+        .earned-score.wrong { color: #C53030; font-weight: bold; }
+
+        /* 입력 영역 */
+        .input-area { margin-top: 14px; }
+        .input-area label.opt-label {
+            display: block;
+            padding: 5px 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .input-area label.opt-label:hover { background: #EDF2F7; }
+        .ox-wrap { display: flex; gap: 24px; }
+        .ox-wrap label { font-size: 1.08em; font-weight: bold; cursor: pointer; padding: 6px 14px; border: 1px solid #CBD5E0; border-radius: 6px; }
+        .ox-wrap label:hover { background: #EDF2F7; }
+
+        .short-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        /* 연결형 */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px 14px;
+            align-items: center;
+            margin-top: 10px;
+            background: #F7FAFC;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+        }
+        .match-left { font-weight: bold; }
+        .match-select {
+            padding: 6px 10px;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            font-size: 14px;
+            background: #fff;
+            width: 100%;
+        }
+        .match-print-view { display: none; margin-top: 10px; }
+
+        /* 계산형 */
+        .calc-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .calc-process-input {
+            width: 100%;
+            min-height: 58px;
+            padding: 8px 12px;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .calc-ans-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .calc-ans-row input {
+            max-width: 280px;
+            padding: 9px 12px;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+        .calc-unit { font-weight: bold; font-size: 15px; color: #2D3748; }
+
+        /* 정답 및 해설 박스 */
+        .answer-box {
+            display: none;
+            margin-top: 14px;
+            font-weight: bold;
+            color: #C53030;
+            padding: 10px 14px;
+            background: #FFF5F5;
+            border-left: 4px solid #E53E3E;
+            border-radius: 4px;
+            font-size: 0.97em;
+        }
+        .answer-box.show { display: block; }
+        .answer-box.is-right {
+            color: #276749;
+            background: #F0FFF4;
+            border-left-color: #38A169;
+        }
+        .answer-exp {
+            margin-top: 6px;
+            font-weight: normal;
+            color: #2D3748;
+            font-size: 0.94em;
+            white-space: pre-line;
+        }
+
+        /* 인쇄 제어 스타일 */
+        @media print {
+            body { padding: 0; margin: 0; background: #fff; max-width: 100%; }
+            .controls, .status-bar, .panel-box, .badge-wrong { display: none !important; }
+            .print-header { border: none; padding: 0; margin-bottom: 18px; }
+            .question-wrapper {
+                padding: 0;
+                border: none !important;
+                background: none !important;
+                margin-bottom: 26px;
+            }
+
+            /* 문제지만 출력 */
+            body.print-mode-questions .answer-box { display: none !important; }
+            body.print-mode-questions .match-grid { display: none !important; }
+            body.print-mode-questions .match-print-view { display: block !important; }
+            body.print-mode-questions .calc-process-input,
+            body.print-mode-questions .short-input {
+                border: none;
+                border-bottom: 1px solid #999;
+                border-radius: 0;
+            }
+
+            /* 정답지만 출력 */
+            body.print-mode-answers .q-box,
+            body.print-mode-answers .input-area,
+            body.print-mode-answers .score-area { display: none !important; }
+            body.print-mode-answers .answer-box {
+                display: block !important;
+                color: #000 !important;
+                background: #fff !important;
+                border: none;
+                padding: 4px 0;
+                font-size: 1em;
+            }
+            body.print-mode-answers .question-wrapper {
+                margin-bottom: 14px;
+                border-bottom: 1px dashed #ccc !important;
+                padding-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <div class="controls-row">
+        <div class="module-select-wrap">
+            <label for="module-selector">📚 출제 범위:</label>
+            <select id="module-selector" class="module-select" onchange="onModuleChange()">
+                <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
+            </select>
+        </div>
+        <div class="timer-box" id="timer-box">
+            <span>⏱️ 제한시간 1시간 30분 | 남은시간</span>
+            <span class="timer-time" id="timer-display">90:00</span>
+            <button class="timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
+            <button class="timer-btn" onclick="resetTimer()">리셋</button>
+        </div>
+    </div>
+    <div class="controls-row">
+        <div class="btn-group">
+            <button class="ctrl-btn" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
+            <button class="ctrl-btn btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
+            <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
+            <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
+            <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+        </div>
+        <div class="btn-group">
+            <button class="ctrl-btn btn-answer" onclick="toggleAnswers()">👁️ 정답 확인</button>
+            <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
+            <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
+        </div>
+    </div>
+</div>
+
+<div class="status-bar">
+    <span id="mode-indicator">현재 모드: 준비 중</span>
+    <span id="summary-indicator">누적 응시: 0회</span>
+</div>
+
+<div class="panel-box" id="history-panel">
+    <div class="panel-header">
+        <h3>📊 회차별 점수 누계 및 오답률 관리</h3>
+        <button class="ctrl-btn" style="background:#E53E3E; padding:5px 12px; font-size:12.5px;" onclick="resetAllStats()">🗑️ 전체 기록 초기화</button>
+    </div>
+    <div id="history-content"></div>
+</div>
+
+<div class="print-header">
+    <div class="print-header-title">전기공사산업기사 과정평가형 외부평가(1차) 모의고사</div>
+    <table class="header-table">
+        <tr>
+            <th width="14%">시험일자</th>
+            <th width="14%">모듈/회차</th>
+            <th width="14%">제한시간</th>
+            <th width="18%">학번 / 성명</th>
+            <th width="15%">총 점</th>
+            <th width="25%">확인 (감독/교사)</th>
+        </tr>
+        <tr>
+            <td id="header-date"></td>
+            <td id="header-round">1회차</td>
+            <td>1시간 30분 (90분)</td>
+            <td>&nbsp;</td>
+            <td id="header-total-score" style="font-weight:bold; font-size:1.1em;"></td>
+            <td>&nbsp;</td>
+        </tr>
+    </table>
+    <div class="exam-blueprint">
+        <span><strong>출제 구성 (총 40문항 / 100점)</strong>: 진위형 2문항(4점) · 연결형 2문항(4점) · 4지선다형 26문항(52점) · 단답형 5문항(20점) · 계산형 5문항(20점)</span>
+        <span id="header-scope-text">출제 범위: 전체 10개 NCS 모듈</span>
+    </div>
+</div>
+
+<div id="test-container"></div>
+
+<!-- 10개 NCS 모듈 데이터 로드 -->
+<script src="data/m01_개폐장치정밀유지보수공사.js"></script>
+<script src="data/m02_내선공사견적.js"></script>
+<script src="data/m03_배관공사.js"></script>
+<script src="data/m04_수변전설비검사.js"></script>
+<script src="data/m05_가공배전선로공사.js"></script>
+<script src="data/m06_접지설비공사.js"></script>
+<script src="data/m07_전기공사문서관리.js"></script>
+<script src="data/m08_동력설비공사.js"></script>
+<script src="data/m09_배선공사.js"></script>
+<script src="data/m10_옥내조명공사.js"></script>
+
+<script>
+    const BLUEPRINT = {
+        ox:     { count: 2,  score: 2, label: '진위형',     instruction: '다음 내용이 옳으면 O, 틀리면 X를 선택하시오.' },
+        match:  { count: 2,  score: 2, label: '연결형',     instruction: '왼쪽 항목과 오른쪽 항목을 올바르게 연결하시오.' },
+        choice: { count: 26, score: 2, label: '4지선다형', instruction: '다음 물음에 가장 알맞은 답을 고르시오.' },
+        short:  { count: 5,  score: 4, label: '단답형',     instruction: '다음을 읽고 정답을 쓰시오.' },
+        calc:   { count: 5,  score: 4, label: '계산형',     instruction: '계산과정과 답을 구하시오.' }
+    };
+
+    const EXAM_DURATION_SEC = 90 * 60; // 1시간 30분 (5400초)
+    let remainingSec = EXAM_DURATION_SEC;
+    let timerInterval = null;
+    let isTimerPaused = false;
+
+    const STORAGE_KEY_STATS = 'elec_ind_eng_cbt_stats_v1';
+    const STORAGE_KEY_HISTORY = 'elec_ind_eng_cbt_history_v1';
+
+    let currentQuestions = [];
+    let currentMode = 'normal';
+    let currentScope = 'ALL';
+    let isGraded = false;
+    let isShowingWrongOnly = false;
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④'];
+    const KOREAN_NUMS = ['㉠', '㉡', '㉢', '㉣'];
+
+    // ==========================================
+    // ⏱️ 타이머 (1시간 30분)
+    // ==========================================
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+        const el = document.getElementById('timer-display');
+        const box = document.getElementById('timer-box');
+        el.textContent = formatTime(remainingSec);
+        if (remainingSec <= 600) box.classList.add('warning');
+        else box.classList.remove('warning');
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        isTimerPaused = false;
+        document.getElementById('btn-timer-toggle').textContent = '일시정지';
+        timerInterval = setInterval(() => {
+            if (isTimerPaused) return;
+            if (remainingSec > 0) {
+                remainingSec--;
+                updateTimerDisplay();
+                if (remainingSec === 0) {
+                    clearInterval(timerInterval);
+                    alert('제한시간 1시간 30분이 종료되었습니다. [답안 제출 및 채점]을 진행해 주세요.');
+                }
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        remainingSec = EXAM_DURATION_SEC;
+        updateTimerDisplay();
+        startTimer();
+    }
+
+    function toggleTimer() {
+        isTimerPaused = !isTimerPaused;
+        document.getElementById('btn-timer-toggle').textContent = isTimerPaused ? '재개' : '일시정지';
+    }
+
+    // ==========================================
+    // 💾 저장소 & 유틸
+    // ==========================================
+    function getQuestionStats() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STATS)) || {}; }
+        catch { return {}; }
+    }
+    function saveQuestionStats(stats) {
+        localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(stats));
+    }
+    function getRoundHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || []; }
+        catch { return []; }
+    }
+    function saveRoundHistory(history) {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+    }
+
+    function shuffle(array) {
+        const arr = array.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function weightedSampleWithoutReplacement(pool, count, stats) {
+        let candidates = pool.map(item => {
+            const st = stats[item.id] || { attempts: 0, wrong: 0 };
+            let weight = 1.0;
+            if (st.attempts > 0 && st.wrong > 0) {
+                const wrongRate = st.wrong / st.attempts;
+                weight += (wrongRate * 4.0) + Math.min(st.wrong * 0.5, 2.5);
+            }
+            return { item, weight };
+        });
+
+        const selected = [];
+        const pickCount = Math.min(count, candidates.length);
+        for (let i = 0; i < pickCount; i++) {
+            const totalWeight = candidates.reduce((sum, c) => sum + c.weight, 0);
+            let r = Math.random() * totalWeight;
+            let chosenIdx = 0;
+            for (let j = 0; j < candidates.length; j++) {
+                r -= candidates[j].weight;
+                if (r <= 0) { chosenIdx = j; break; }
+            }
+            selected.push(candidates[chosenIdx].item);
+            candidates.splice(chosenIdx, 1);
+        }
+        return selected;
+    }
+
+    // 전체 통합 모드일 때 10개 모듈에서 고르게 분산 추출
+    function sampleBalancedAcrossModules(allItems, count, stats, isAllScope) {
+        if (!isAllScope) {
+            return weightedSampleWithoutReplacement(allItems, count, stats);
+        }
+        const byMod = {};
+        allItems.forEach(item => {
+            if (!byMod[item.moduleId]) byMod[item.moduleId] = [];
+            byMod[item.moduleId].push(item);
+        });
+        const modIds = shuffle(Object.keys(byMod));
+        const selected = [];
+        const usedIds = new Set();
+
+        // 1차 라운드: 모듈별 순회하며 최소 1문항씩 우선 배정
+        let round = 0;
+        while (selected.length < count && round < 5) {
+            let addedInRound = false;
+            for (const mid of modIds) {
+                if (selected.length >= count) break;
+                const avail = byMod[mid].filter(it => !usedIds.has(it.id));
+                if (avail.length > 0) {
+                    const pick = weightedSampleWithoutReplacement(avail, 1, stats)[0];
+                    selected.push(pick);
+                    usedIds.add(pick.id);
+                    addedInRound = true;
+                }
+            }
+            if (!addedInRound) break;
+            round++;
+        }
+        return selected;
+    }
+
+    // ==========================================
+    // 📚 모듈 초기화 및 풀 구성
+    // ==========================================
+    function getModuleList() {
+        const banks = window.MODULE_BANKS || {};
+        return Object.keys(banks).sort().map(k => banks[k]);
+    }
+
+    function initModuleSelector() {
+        const sel = document.getElementById('module-selector');
+        const mods = getModuleList();
+        mods.forEach(m => {
+            const totalQ = ['ox', 'match', 'choice', 'short', 'calc']
+                .reduce((acc, t) => acc + ((m.bank[t] || []).length), 0);
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = `${m.name} (${m.code}) - ${totalQ}문항`;
+            sel.appendChild(opt);
+        });
+    }
+
+    function collectPool(scope) {
+        const mods = getModuleList().filter(m => scope === 'ALL' || m.id === scope);
+        const pool = { ox: [], match: [], choice: [], short: [], calc: [] };
+
+        mods.forEach(m => {
+            ['ox', 'match', 'choice', 'short', 'calc'].forEach(type => {
+                const list = m.bank[type] || [];
+                list.forEach((q, idx) => {
+                    const item = {
+                        ...q,
+                        id: `${m.id}_${type}_${idx}`,
+                        moduleId: m.id,
+                        moduleName: m.name,
+                        moduleCode: m.code,
+                        type,
+                        score: BLUEPRINT[type].score,
+                        label: BLUEPRINT[type].label,
+                        instruction: BLUEPRINT[type].instruction
+                    };
+                    if (type === 'choice' && Array.isArray(q.options) && q.options.length === 4) {
+                        const perm = shuffle([0, 1, 2, 3]);
+                        item.options = perm.map(p => q.options[p]);
+                        item.a = perm.indexOf(q.a);
+                    }
+                    pool[type].push(item);
+                });
+            });
+        });
+        return pool;
+    }
+
+    function onModuleChange() {
+        currentScope = document.getElementById('module-selector').value;
+        generateTest('normal');
+    }
+
+    // ==========================================
+    // 📝 시험지 생성 & 렌더링
+    // ==========================================
+    function generateTest(mode = 'normal') {
+        const container = document.getElementById('test-container');
+        container.innerHTML = '';
+        isGraded = false;
+        isShowingWrongOnly = false;
+        currentMode = mode;
+        currentScope = document.getElementById('module-selector').value;
+
+        document.getElementById('btn-filter-wrong').textContent = '❌ 오답 모아보기';
+        document.getElementById('header-total-score').textContent = '';
+
+        const stats = getQuestionStats();
+        const pool = collectPool(currentScope);
+
+        if (mode === 'wrong_only') {
+            const allItems = [...pool.ox, ...pool.match, ...pool.choice, ...pool.short, ...pool.calc];
+            const wrongAll = allItems.filter(q => stats[q.id] && stats[q.id].wrong > 0);
+            if (wrongAll.length === 0) {
+                alert('선택한 범위에 누적된 오답 문제가 없습니다! 먼저 모의고사를 풀고 채점해 주세요.');
+                if (currentQuestions.length === 0) generateTest('normal');
+                return;
+            }
+            currentQuestions = shuffle(wrongAll);
+        } else {
+            const isAll = (currentScope === 'ALL');
+            const pOx     = sampleBalancedAcrossModules(pool.ox,     BLUEPRINT.ox.count,     stats, isAll);
+            const pMatch  = sampleBalancedAcrossModules(pool.match,  BLUEPRINT.match.count,  stats, isAll);
+            const pChoice = sampleBalancedAcrossModules(pool.choice, BLUEPRINT.choice.count, stats, isAll);
+            const pShort  = sampleBalancedAcrossModules(pool.short,  BLUEPRINT.short.count,  stats, isAll);
+            const pCalc   = sampleBalancedAcrossModules(pool.calc,   BLUEPRINT.calc.count,   stats, isAll);
+            // 1차 시험 출제 순서: 객관식(진위형 -> 연결형 -> 4지선다형) -> 주관식(단답형 -> 계산형)
+            currentQuestions = [...pOx, ...pMatch, ...pChoice, ...pShort, ...pCalc];
+        }
+
+        currentQuestions.forEach((q, index) => {
+            const st = stats[q.id];
+            const wrongBadge = (st && st.wrong > 0)
+                ? `<span class="badge-wrong">누적 오답 ${st.wrong}/${st.attempts}회</span>`
+                : '';
+            const modBadge = `<span class="badge-module">${q.moduleName}</span>`;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'question-wrapper';
+            wrapper.id = `q-wrap-${index}`;
+
+            let inputHTML = '';
+            let displayAnswer = '';
+
+            if (q.type === 'ox') {
+                inputHTML = `
+                    <div class="ox-wrap">
+                        <label><input type="radio" name="q${index}" value="O"> ① O</label>
+                        <label><input type="radio" name="q${index}" value="X"> ② X</label>
+                    </div>
+                `;
+                displayAnswer = q.a === 'O' ? '① O' : '② X';
+            } else if (q.type === 'match') {
+                const selectOpts = q.right.map((rText, rIdx) =>
+                    `<option value="${rIdx}">${KOREAN_NUMS[rIdx]} ${rText}</option>`
+                ).join('');
+                const gridRows = q.left.map((lText, lIdx) => `
+                    <div class="match-left">${CIRCLED_NUMS[lIdx]} ${lText}</div>
+                    <div>→</div>
+                    <div>
+                        <select class="match-select" id="match-${index}-${lIdx}">
+                            <option value="">-- 선택 --</option>
+                            ${selectOpts}
+                        </select>
+                    </div>
+                `).join('');
+                const printRows = q.left.map((lText, lIdx) => `
+                    <tr>
+                        <td style="padding:4px 10px;">${CIRCLED_NUMS[lIdx]} ${lText}</td>
+                        <td style="padding:4px 14px;">• &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; •</td>
+                        <td style="padding:4px 10px;">${KOREAN_NUMS[lIdx]} ${q.right[lIdx]}</td>
+                    </tr>
+                `).join('');
+                inputHTML = `
+                    <div class="match-grid">${gridRows}</div>
+                    <div class="match-print-view"><table>${printRows}</table></div>
+                `;
+                displayAnswer = q.left.map((l, i) => `${CIRCLED_NUMS[i]} ${l} - ${KOREAN_NUMS[q.a[i]]} ${q.right[q.a[i]]}`).join(' / ');
+            } else if (q.type === 'choice') {
+                inputHTML = q.options.map((opt, oIdx) =>
+                    `<label class="opt-label"><input type="radio" name="q${index}" value="${oIdx}"> ${CIRCLED_NUMS[oIdx]} ${opt}</label>`
+                ).join('');
+                displayAnswer = `${CIRCLED_NUMS[q.a]} ${q.options[q.a]}`;
+            } else if (q.type === 'short') {
+                inputHTML = `<input type="text" class="short-input" id="short-input-${index}" placeholder="정답을 입력하세요">`;
+                displayAnswer = q.a;
+            } else if (q.type === 'calc') {
+                const unitTxt = q.unit ? `<span class="calc-unit">${q.unit}</span>` : '';
+                inputHTML = `
+                    <div class="calc-box">
+                        <textarea class="calc-process-input" id="calc-proc-${index}" placeholder="○ 계산과정 : (풀이 과정을 메모할 수 있습니다)"></textarea>
+                        <div class="calc-ans-row">
+                            <span style="font-weight:bold;">○ 답 :</span>
+                            <input type="text" id="calc-ans-${index}" placeholder="수치 입력">
+                            ${unitTxt}
+                        </div>
+                    </div>
+                `;
+                displayAnswer = `${q.a}${q.unit ? ' ' + q.unit : ''}`;
+            }
+
+            const expLines = [];
+            if (q.process) expLines.push(`[계산과정] ${q.process}`);
+            if (q.exp) expLines.push(`[해설] ${q.exp}`);
+            const expHTML = expLines.length > 0 ? `<div class="answer-exp">${expLines.join('\n')}</div>` : '';
+
+            wrapper.innerHTML = `
+                <div class="content-area">
+                    <p class="q-header">문제 ${index + 1}) ${q.instruction} ${modBadge}${wrongBadge}</p>
+                    <div class="q-box">${q.q}</div>
+                    <div class="input-area">${inputHTML}</div>
+                    <div class="answer-box" id="answer-box-${index}">
+                        <span class="ans-text">정답: ${displayAnswer}</span>
+                        ${expHTML}
+                    </div>
+                </div>
+                <div class="score-area">
+                    <span class="type-label">${q.label}</span>
+                    <table>
+                        <tr><th>배점</th><th>득점</th></tr>
+                        <tr><td>${q.score}</td><td class="earned-score" id="earned-${index}"></td></tr>
+                    </table>
+                </div>
+            `;
+            container.appendChild(wrapper);
+        });
+
+        updateStatusUI();
+        resetTimer();
+        window.scrollTo(0, 0);
+    }
+
+    // ==========================================
+    // ✅ 채점 로직
+    // ==========================================
+    function normalizeText(str) {
+        return String(str || '')
+            .toLowerCase()
+            .replace(/\s+/g, '')
+            .replace(/[%％]/g, '')
+            .replace(/(cm|mm|km|m|kw|kva|kvar|kv|a|v|ω|ohm|rpm|hz|배|개|회|시간|분|초)$/gi, '')
+            .trim();
+    }
+
+    function checkTextAnswer(userInput, correctAnswer) {
+        const u = normalizeText(userInput);
+        if (!u) return false;
+
+        const rawVariants = String(correctAnswer).replace(/[()]/g, '/').replace(/\|/g, '/').split('/');
+        const validAnswers = rawVariants.map(v => normalizeText(v)).filter(v => v.length > 0);
+        validAnswers.push(normalizeText(String(correctAnswer).replace(/[()\/\|]/g, '')));
+
+        if (validAnswers.some(ans => u === ans)) return true;
+
+        // 수치 오차 허용 (소수점 비교)
+        const uNum = parseFloat(u.replace(/,/g, ''));
+        if (!isNaN(uNum)) {
+            return validAnswers.some(ans => {
+                const aNum = parseFloat(ans.replace(/,/g, ''));
+                return !isNaN(aNum) && Math.abs(uNum - aNum) <= 0.05;
+            });
+        }
+        return false;
+    }
+
+    function gradeTest() {
+        if (isGraded) {
+            if (!confirm('이미 채점이 완료된 시험지입니다. 다시 채점하시겠습니까? (회차 기록이 추가됩니다)')) return;
+        }
+
+        const stats = getQuestionStats();
+        let totalScore = 0;
+        let maxScore = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+
+        currentQuestions.forEach((q, index) => {
+            maxScore += q.score;
+            let isCorrect = false;
+            let userDisplay = '미입력';
+
+            if (q.type === 'ox') {
+                const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                if (checked) {
+                    userDisplay = checked.value;
+                    isCorrect = (checked.value === q.a);
+                }
+            } else if (q.type === 'match') {
+                const picks = q.left.map((_, lIdx) => {
+                    const sel = document.getElementById(`match-${index}-${lIdx}`);
+                    return sel && sel.value !== '' ? parseInt(sel.value, 10) : -1;
+                });
+                if (picks.some(v => v >= 0)) {
+                    userDisplay = picks.map((v, i) => `${CIRCLED_NUMS[i]}-${v >= 0 ? KOREAN_NUMS[v] : '?'}`).join(', ');
+                    isCorrect = picks.every((v, i) => v === q.a[i]);
+                }
+            } else if (q.type === 'choice') {
+                const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                if (checked) {
+                    const val = parseInt(checked.value, 10);
+                    userDisplay = CIRCLED_NUMS[val];
+                    isCorrect = (val === q.a);
+                }
+            } else if (q.type === 'short') {
+                const inputEl = document.getElementById(`short-input-${index}`);
+                const val = inputEl ? inputEl.value : '';
+                if (val.trim() !== '') userDisplay = val.trim();
+                isCorrect = checkTextAnswer(val, q.a);
+            } else if (q.type === 'calc') {
+                const inputEl = document.getElementById(`calc-ans-${index}`);
+                const val = inputEl ? inputEl.value : '';
+                if (val.trim() !== '') userDisplay = val.trim() + (q.unit ? ' ' + q.unit : '');
+                isCorrect = checkTextAnswer(val, q.a);
+            }
+
+            if (!stats[q.id]) stats[q.id] = { attempts: 0, wrong: 0 };
+            stats[q.id].attempts += 1;
+            if (!isCorrect) stats[q.id].wrong += 1;
+
+            const wrapEl = document.getElementById(`q-wrap-${index}`);
+            const earnedEl = document.getElementById(`earned-${index}`);
+            const ansBoxEl = document.getElementById(`answer-box-${index}`);
+
+            wrapEl.classList.remove('graded-correct', 'graded-wrong');
+            ansBoxEl.classList.remove('is-right');
+            ansBoxEl.classList.add('show');
+
+            const ansTextEl = ansBoxEl.querySelector('.ans-text');
+            let displayAnswer = '';
+            if (q.type === 'ox') displayAnswer = q.a === 'O' ? '① O' : '② X';
+            else if (q.type === 'match') displayAnswer = q.left.map((l, i) => `${CIRCLED_NUMS[i]} ${l} - ${KOREAN_NUMS[q.a[i]]} ${q.right[q.a[i]]}`).join(' / ');
+            else if (q.type === 'choice') displayAnswer = `${CIRCLED_NUMS[q.a]} ${q.options[q.a]}`;
+            else if (q.type === 'calc') displayAnswer = `${q.a}${q.unit ? ' ' + q.unit : ''}`;
+            else displayAnswer = q.a;
+
+            if (isCorrect) {
+                totalScore += q.score;
+                correctCount++;
+                wrapEl.classList.add('graded-correct');
+                earnedEl.textContent = q.score;
+                earnedEl.className = 'earned-score correct';
+                ansBoxEl.classList.add('is-right');
+                ansTextEl.innerHTML = `⭕ 정답입니다! (정답: ${displayAnswer})`;
+            } else {
+                wrongCount++;
+                wrapEl.classList.add('graded-wrong');
+                earnedEl.textContent = '0';
+                earnedEl.className = 'earned-score wrong';
+                ansTextEl.innerHTML = `❌ 오답 (내 답안: ${userDisplay} / 정답: ${displayAnswer})`;
+            }
+        });
+
+        saveQuestionStats(stats);
+
+        const history = getRoundHistory();
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const scopeLabel = currentScope === 'ALL' ? '전체 통합' : (window.MODULE_BANKS[currentScope]?.name || currentScope);
+
+        history.push({
+            round: history.length + 1,
+            date: dateStr,
+            scope: scopeLabel,
+            mode: currentMode === 'wrong_only' ? '오답집중' : '모의고사',
+            score: totalScore,
+            maxScore: maxScore,
+            correct: correctCount,
+            total: currentQuestions.length
+        });
+        saveRoundHistory(history);
+
+        isGraded = true;
+        isTimerPaused = true;
+        document.getElementById('btn-timer-toggle').textContent = '재개';
+        document.getElementById('header-total-score').textContent = `${totalScore}점`;
+        updateStatusUI();
+        renderHistoryTable();
+
+        alert(`채점이 완료되었습니다!\n\n총점: ${totalScore}점 / ${maxScore}점 (${Math.round(totalScore/maxScore*100)}%)\n정답: ${correctCount}문항 | 오답: ${wrongCount}문항\n\n상단 [❌ 오답 모아보기] 버튼으로 틀린 문제만 모아볼 수 있습니다.`);
+    }
+
+    // ==========================================
+    // ❌ 오답 모아보기 & 통계 UI
+    // ==========================================
+    function toggleWrongOnlyFilter() {
+        if (!isGraded) {
+            alert('먼저 [✅ 답안 제출 및 채점]을 완료해 주세요!');
+            return;
+        }
+        isShowingWrongOnly = !isShowingWrongOnly;
+        const btn = document.getElementById('btn-filter-wrong');
+        let wrongCount = 0;
+
+        currentQuestions.forEach((_, index) => {
+            const wrapEl = document.getElementById(`q-wrap-${index}`);
+            const isWrong = wrapEl.classList.contains('graded-wrong');
+            if (isWrong) wrongCount++;
+            if (isShowingWrongOnly && !isWrong) wrapEl.classList.add('hidden-by-filter');
+            else wrapEl.classList.remove('hidden-by-filter');
+        });
+
+        if (isShowingWrongOnly) {
+            if (wrongCount === 0) {
+                alert('틀린 문제가 없습니다! 만점을 축하합니다 🎉');
+                isShowingWrongOnly = false;
+                currentQuestions.forEach((_, idx) => document.getElementById(`q-wrap-${idx}`).classList.remove('hidden-by-filter'));
+                return;
+            }
+            btn.textContent = `📋 전체 문항 보기 (오답 ${wrongCount}개)`;
+        } else {
+            btn.textContent = '❌ 오답 모아보기';
+        }
+    }
+
+    function updateStatusUI() {
+        const history = getRoundHistory();
+        const stats = getQuestionStats();
+        const totalWrongItems = Object.values(stats).filter(s => s.wrong > 0).length;
+        const scopeName = currentScope === 'ALL'
+            ? '전체 10개 NCS 모듈'
+            : `${window.MODULE_BANKS[currentScope]?.name} (${window.MODULE_BANKS[currentScope]?.code})`;
+
+        const modeText = currentMode === 'wrong_only'
+            ? `${scopeName} · 누적 오답 집중 연습 (${currentQuestions.length}문항)`
+            : `${scopeName} · 실전 모의고사 (${currentQuestions.length}문항 / 제한시간 1시간 30분)`;
+
+        document.getElementById('mode-indicator').innerHTML = `현재 모드: <strong>${modeText}</strong>`;
+        document.getElementById('header-scope-text').textContent = `출제 범위: ${scopeName}`;
+
+        const today = new Date();
+        document.getElementById('header-date').textContent = `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
+        document.getElementById('header-round').textContent = `${history.length + (isGraded ? 0 : 1)}회차`;
+
+        if (history.length === 0) {
+            document.getElementById('summary-indicator').innerHTML = `누적 응시: 0회 | 누적 오답: ${totalWrongItems}문항`;
+        } else {
+            const avgRate = (history.reduce((acc, h) => acc + (h.score / h.maxScore) * 100, 0) / history.length).toFixed(1);
+            const latest = history[history.length - 1];
+            document.getElementById('summary-indicator').innerHTML =
+                `누적 응시: <strong>${history.length}회</strong> | 최근: <strong>${latest.score}/${latest.maxScore}점</strong> | 평균: <strong>${avgRate}%</strong> | 누적 오답: ${totalWrongItems}문항`;
+        }
+    }
+
+    function toggleHistoryPanel() {
+        const panel = document.getElementById('history-panel');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+        const history = getRoundHistory();
+        const container = document.getElementById('history-content');
+        if (history.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#718096; margin:14px 0;">아직 채점된 응시 기록이 없습니다.</p>';
+            return;
+        }
+        const rowsHTML = history.slice().reverse().map(h => {
+            const pct = Math.round((h.score / h.maxScore) * 100);
+            const passBadge = pct >= 60
+                ? '<span style="color:#2F855A; font-weight:bold;">합격권 (60점 이상)</span>'
+                : '<span style="color:#C53030; font-weight:bold;">보완필요</span>';
+            return `
+                <tr>
+                    <td><strong>${h.round}회차</strong></td>
+                    <td>${h.date}</td>
+                    <td>${h.scope || '-'}</td>
+                    <td>${h.mode}</td>
+                    <td><strong>${h.score}점</strong> / ${h.maxScore}점 (${pct}%)</td>
+                    <td>${h.correct} / ${h.total}문항</td>
+                    <td>${passBadge}</td>
+                </tr>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>회차</th><th>응시 일시</th><th>출제 범위</th><th>모드</th><th>득점 / 만점</th><th>정답 수</th><th>판정</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHTML}</tbody>
+            </table>
+        `;
+    }
+
+    function resetAllStats() {
+        if (!confirm('누적된 회차별 점수와 오답률 데이터를 모두 초기화하시겠습니까?')) return;
+        localStorage.removeItem(STORAGE_KEY_STATS);
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+        updateStatusUI();
+        renderHistoryTable();
+        alert('모든 학습 통계와 회차 기록이 초기화되었습니다.');
+    }
+
+    function toggleAnswers() {
+        const answers = document.querySelectorAll('.answer-box');
+        if (answers.length === 0) return;
+        const isShowing = answers[0].classList.contains('show');
+        answers.forEach(el => isShowing ? el.classList.remove('show') : el.classList.add('show'));
+    }
+
+    function printQuestions() {
+        document.body.classList.remove('print-mode-answers');
+        document.body.classList.add('print-mode-questions');
+        window.print();
+    }
+
+    function printAnswers() {
+        document.body.classList.remove('print-mode-questions');
+        document.body.classList.add('print-mode-answers');
+        window.print();
+    }
+
+    window.onload = () => {
+        initModuleSelector();
+        generateTest('normal');
+    };
+</script>
+</body>
+</html>
