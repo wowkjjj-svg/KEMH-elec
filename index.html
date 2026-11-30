@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전기공사산업기사 과정평가형 1차 외부평가 문제은행 CBT</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 16px 20px 60px;
+            line-height: 1.6;
+            color: #222;
+            background: #F8FAFC;
+        }
+        .controls {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(6px);
+            padding: 12px 14px;
+            border-bottom: 2px solid #CBD5E0;
+            margin-bottom: 18px;
+            z-index: 100;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .controls-row + .controls-row {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #EDF2F7;
+        }
+        .module-select-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .module-select-wrap label { font-weight: bold; font-size: 14px; color: #2D3748; }
+        select.module-select, input.student-input {
+            padding: 7px 10px;
+            font-size: 13.5px;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            background: #fff;
+            color: #1A202C;
+        }
+        select.module-select { font-weight: bold; cursor: pointer; }
+        input.student-input { width: 150px; }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1A365D;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .timer-box.warning { background: #C53030; animation: pulse 1.2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+        .timer-time { font-family: 'Consolas', 'Courier New', monospace; font-size: 17px; letter-spacing: 1px; }
+        .timer-btn {
+            padding: 3px 8px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .timer-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
+        .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+        button.ctrl-btn {
+            padding: 8px 13px;
+            font-size: 13.5px;
+            cursor: pointer;
+            background-color: #4A5568;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: 0.15s;
+        }
+        button.ctrl-btn:hover { background-color: #2D3748; }
+        button.ctrl-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-grade { background-color: #38A169 !important; }
+        .btn-grade:hover { background-color: #2F855A !important; }
+        .btn-wrong-filter { background-color: #D69E2E !important; }
+        .btn-wrong-filter:hover { background-color: #B7791F !important; }
+        .btn-wrong-practice { background-color: #805AD5 !important; }
+        .btn-wrong-practice:hover { background-color: #6B46C1 !important; }
+        .btn-history { background-color: #319795 !important; }
+        .btn-history:hover { background-color: #2C7A7B !important; }
+        .btn-print-q { background-color: #3182CE !important; }
+        .btn-print-q:hover { background-color: #2B6CB0 !important; }
+        .btn-print-a { background-color: #DD6B20 !important; }
+        .btn-print-a:hover { background-color: #C05621 !important; }
+
+        .status-bar {
+            background: #EDF2F7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            border-left: 5px solid #3182CE;
+        }
+        .panel-box {
+            display: none;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E0;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        .panel-box.open { display: block; }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 8px;
+        }
+        .panel-header h3 { margin: 0; font-size: 16px; color: #2D3748; }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+        .history-table th, .history-table td { border: 1px solid #CBD5E0; padding: 8px 6px; text-align: center; }
+        .history-table th { background: #EDF2F7; }
+        .badge-wrong {
+            display: inline-block;
+            background: #FED7D7;
+            color: #9B2C2C;
+            font-size: 11.5px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: bold;
+        }
+        .badge-module {
+            display: inline-block;
+            background: #EBF8FF;
+            color: #2B6CB0;
+            border: 1px solid #BEE3F8;
+            font-size: 11.5px;
+            padding: 1px 7px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: bold;
+        }
+
+        .print-header {
+            width: 100%;
+            margin-bottom: 24px;
+            background: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+        .print-header-title {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+        .header-table { width: 100%; border-collapse: collapse; border: 2px solid #000; }
+        .header-table th, .header-table td {
+            border: 1px solid #000;
+            text-align: center;
+            vertical-align: middle;
+            padding: 6px 5px;
+            font-size: 13.5px;
+        }
+        .header-table tr:first-child th { border-bottom: 3px double #000; background: #F7FAFC; }
+        .exam-blueprint {
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: #4A5568;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .loading-box {
+            text-align: center;
+            padding: 50px 20px;
+            background: #fff;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            color: #4A5568;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .question-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 22px;
+            page-break-inside: avoid;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background: #fff;
+            transition: 0.2s;
+        }
+        .question-wrapper.graded-correct { background-color: #F0FFF4; border-color: #68D391; }
+        .question-wrapper.graded-wrong { background-color: #FFF5F5; border-color: #FC8181; }
+        .question-wrapper.hidden-by-filter { display: none !important; }
+
+        .content-area { flex: 1; margin-right: 22px; min-width: 0; }
+        .score-area { width: 105px; text-align: center; flex-shrink: 0; padding-top: 4px; }
+
+        .q-header { margin: 0 0 10px 0; font-size: 1.04em; font-weight: bold; color: #1A202C; }
+        .q-box {
+            border: 1px solid #2D3748;
+            padding: 15px 18px;
+            min-height: 50px;
+            font-size: 1.02em;
+            background: #fff;
+            border-radius: 4px;
+            white-space: pre-line;
+        }
+        .type-label { font-size: 0.92em; font-weight: bold; display: block; margin-bottom: 5px; color: #2D3748; }
+        .score-area table { width: 100%; border-collapse: collapse; background: #fff; }
+        .score-area th, .score-area td { border: 1px solid #000; padding: 6px 0; text-align: center; font-size: 0.95em; }
+        .earned-score.correct { color: #2F855A; font-weight: bold; }
+        .earned-score.wrong { color: #C53030; font-weight: bold; }
+
+        .input-area { margin-top: 14px; }
+        .input-area label.opt-label {
+            display: block;
+            padding: 5px 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .input-area label.opt-label:hover { background: #EDF2F7; }
+        .ox-wrap { display: flex; gap: 24px; }
+        .ox-wrap label { font-size: 1.08em; font-weight: bold; cursor: pointer; padding: 6px 14px; border: 1px solid #CBD5E0; border-radius: 6px; }
+        .ox-wrap label:hover { background: #EDF2F7; }
+
+        .short-input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E0; border-radius: 5px; font-size: 15px; }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 10px 14px;
+            align-items: center;
+            margin-top: 10px;
+            background: #F7FAFC;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid #E2E8F0;
+        }
+        .match-left { font-weight: bold; }
+        .match-select { padding: 6px 10px; border: 1px solid #CBD5E0; border-radius: 5px; font-size: 14px; background: #fff; width: 100%; }
+        .match-print-view { display: none; margin-top: 10px; }
+
+        .calc-box { display: flex; flex-direction: column; gap: 8px; }
+        .calc-process-input {
+            width: 100%;
+            min-height: 58px;
+            padding: 8px 12px;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .calc-ans-row { display: flex; align-items: center; gap: 8px; }
+        .calc-ans-row input { max-width: 280px; padding: 9px 12px; border: 1px solid #CBD5E0; border-radius: 5px; font-size: 15px; }
+        .calc-unit { font-weight: bold; font-size: 15px; color: #2D3748; }
+
+        .answer-box {
+            display: none;
+            margin-top: 14px;
+            font-weight: bold;
+            color: #C53030;
+            padding: 10px 14px;
+            background: #FFF5F5;
+            border-left: 4px solid #E53E3E;
+            border-radius: 4px;
+            font-size: 0.97em;
+        }
+        .answer-box.show { display: block; }
+        .answer-box.is-right { color: #276749; background: #F0FFF4; border-left-color: #38A169; }
+        .answer-exp { margin-top: 6px; font-weight: normal; color: #2D3748; font-size: 0.94em; white-space: pre-line; }
+
+        @media print {
+            body { padding: 0; margin: 0; background: #fff; max-width: 100%; }
+            .controls, .status-bar, .panel-box, .badge-wrong { display: none !important; }
+            .print-header { border: none; padding: 0; margin-bottom: 18px; }
+            .question-wrapper { padding: 0; border: none !important; background: none !important; margin-bottom: 26px; }
+            body.print-mode-questions .answer-box { display: none !important; }
+            body.print-mode-questions .match-grid { display: none !important; }
+            body.print-mode-questions .match-print-view { display: block !important; }
+            body.print-mode-questions .calc-process-input,
+            body.print-mode-questions .short-input { border: none; border-bottom: 1px solid #999; border-radius: 0; }
+            body.print-mode-answers .q-box,
+            body.print-mode-answers .input-area,
+            body.print-mode-answers .score-area { display: none !important; }
+            body.print-mode-answers .answer-box { display: block !important; color: #000 !important; background: #fff !important; border: none; padding: 4px 0; font-size: 1em; }
+            body.print-mode-answers .question-wrapper { margin-bottom: 14px; border-bottom: 1px dashed #ccc !important; padding-bottom: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="controls">
+    <div class="controls-row">
+        <div class="module-select-wrap">
+            <label for="module-selector">📚 출제 범위:</label>
+            <select id="module-selector" class="module-select" onchange="onModuleChange()">
+                <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
+            </select>
+            <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
+        </div>
+        <div class="timer-box" id="timer-box">
+            <span>⏱️ 제한시간 1시간 30분 | 남은시간</span>
+            <span class="timer-time" id="timer-display">90:00</span>
+            <button class="timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
+            <button class="timer-btn" onclick="resetTimer()">리셋</button>
+        </div>
+    </div>
+    <div class="controls-row">
+        <div class="btn-group">
+            <button class="ctrl-btn" id="btn-new-test" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
+            <button class="ctrl-btn btn-grade" id="btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
+            <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
+            <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
+            <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+        </div>
+        <div class="btn-group">
+            <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
+            <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
+        </div>
+    </div>
+</div>
+
+<div class="status-bar">
+    <span id="mode-indicator">현재 모드: 서버 연결 중...</span>
+    <span id="summary-indicator">누적 응시: 0회</span>
+</div>
+
+<div class="panel-box" id="history-panel">
+    <div class="panel-header">
+        <h3>📊 회차별 점수 누계 및 오답률 관리</h3>
+        <button class="ctrl-btn" style="background:#E53E3E; padding:5px 12px; font-size:12.5px;" onclick="resetAllStats()">🗑️ 전체 기록 초기화</button>
+    </div>
+    <div id="history-content"></div>
+</div>
+
+<div class="print-header">
+    <div class="print-header-title">전기공사산업기사 과정평가형 외부평가(1차) 모의고사</div>
+    <table class="header-table">
+        <tr>
+            <th width="14%">시험일자</th>
+            <th width="14%">모듈/회차</th>
+            <th width="14%">제한시간</th>
+            <th width="18%">학번 / 성명</th>
+            <th width="15%">총 점</th>
+            <th width="25%">확인 (감독/교사)</th>
+        </tr>
+        <tr>
+            <td id="header-date"></td>
+            <td id="header-round">1회차</td>
+            <td>1시간 30분 (90분)</td>
+            <td id="header-student">&nbsp;</td>
+            <td id="header-total-score" style="font-weight:bold; font-size:1.1em;"></td>
+            <td>&nbsp;</td>
+        </tr>
+    </table>
+    <div class="exam-blueprint">
+        <span><strong>출제 구성 (총 40문항 / 100점)</strong>: 진위형 2문항(4점) · 연결형 2문항(4점) · 4지선다형 26문항(52점) · 단답형 5문항(20점) · 계산형 5문항(20점)</span>
+        <span id="header-scope-text">출제 범위: 전체 10개 NCS 모듈</span>
+    </div>
+</div>
+
+<div id="test-container">
+    <div class="loading-box">⏳ 문제은행 서버에 연결하고 있습니다...</div>
+</div>
+
+<script>
+    // =====================================================================
+    // ⚙️ [필수 설정] Google Apps Script 웹 앱 배포 후 발급된 URL을 아래에 붙여넣으세요.
+    // 예: "https://script.google.com/macros/s/AKfycb.../exec"
+    // =====================================================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxquX4hinYseuKPHEoEk4-ZPVWUKZbYZ8GBJswXkkYM1ZAWVlI8m6t9ytqQh92j6H8R/exec";
+
+    const EXAM_DURATION_SEC = 90 * 60;
+    let remainingSec = EXAM_DURATION_SEC;
+    let timerInterval = null;
+    let isTimerPaused = false;
+
+    const STORAGE_KEY_STATS = 'elec_ind_eng_cbt_stats_v1';
+    const STORAGE_KEY_HISTORY = 'elec_ind_eng_cbt_history_v1';
+
+    let modulesMeta = [];
+    let currentExamId = '';
+    let currentQuestions = [];
+    let currentMode = 'normal';
+    let currentScope = 'ALL';
+    let isGraded = false;
+    let isShowingWrongOnly = false;
+
+    const CIRCLED_NUMS = ['①', '②', '③', '④'];
+    const KOREAN_NUMS = ['㉠', '㉡', '㉢', '㉣'];
+
+    // ==========================================
+    // 🌐 GAS API 호출 (CORS 프리플라이트 방지용 text/plain)
+    // ==========================================
+    function ensureApiConfigured() {
+        if (!GAS_API_URL || GAS_API_URL.includes("여기에_")) {
+            document.getElementById('test-container').innerHTML =
+                '<div class="loading-box" style="color:#C53030;">⚠️ index.html 상단의 <code>GAS_API_URL</code>에 Google Apps Script 웹 앱 URL을 설정해 주세요.</div>';
+            return false;
+        }
+        return true;
+    }
+
+    async function callGasGet(params) {
+        const qs = new URLSearchParams(params).toString();
+        const res = await fetch(`${GAS_API_URL}?${qs}`, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    }
+
+    async function callGasPost(payload) {
+        const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow'
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+    }
+
+    // ==========================================
+    // ⏱️ 타이머
+    // ==========================================
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function updateTimerDisplay() {
+        const el = document.getElementById('timer-display');
+        const box = document.getElementById('timer-box');
+        el.textContent = formatTime(remainingSec);
+        if (remainingSec <= 600) box.classList.add('warning');
+        else box.classList.remove('warning');
+    }
+    function startTimer() {
+        clearInterval(timerInterval);
+        isTimerPaused = false;
+        document.getElementById('btn-timer-toggle').textContent = '일시정지';
+        timerInterval = setInterval(() => {
+            if (isTimerPaused) return;
+            if (remainingSec > 0) {
+                remainingSec--;
+                updateTimerDisplay();
+                if (remainingSec === 0) {
+                    clearInterval(timerInterval);
+                    alert('제한시간 1시간 30분이 종료되었습니다. [답안 제출 및 채점]을 진행해 주세요.');
+                }
+            }
+        }, 1000);
+    }
+    function resetTimer() {
+        remainingSec = EXAM_DURATION_SEC;
+        updateTimerDisplay();
+        startTimer();
+    }
+    function toggleTimer() {
+        isTimerPaused = !isTimerPaused;
+        document.getElementById('btn-timer-toggle').textContent = isTimerPaused ? '재개' : '일시정지';
+    }
+
+    // ==========================================
+    // 💾 저장소
+    // ==========================================
+    function getQuestionStats() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY_STATS)) || {}; }
+        catch { return {}; }
+    }
+    function saveQuestionStats(stats) { localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(stats)); }
+    function getRoundHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || []; }
+        catch { return []; }
+    }
+    function saveRoundHistory(history) { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history)); }
+
+    // ==========================================
+    // 📚 초기화 및 시험지 생성 (서버에서 문제만 수신)
+    // ==========================================
+    async function initApp() {
+        if (!ensureApiConfigured()) return;
+        try {
+            const data = await callGasGet({ action: 'meta' });
+            if (!data.ok) throw new Error(data.error || '모듈 목록 로드 실패');
+            modulesMeta = data.modules || [];
+            const sel = document.getElementById('module-selector');
+            modulesMeta.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `${m.name} (${m.code}) - ${m.totalQ}문항`;
+                sel.appendChild(opt);
+            });
+            await generateTest('normal');
+        } catch (err) {
+            document.getElementById('test-container').innerHTML =
+                `<div class="loading-box" style="color:#C53030;">❌ 서버 연결 오류: ${err.message}<br><small>Apps Script 배포 권한이 '모든 사용자'로 되어 있는지 확인해 주세요.</small></div>`;
+        }
+    }
+
+    function onModuleChange() {
+        currentScope = document.getElementById('module-selector').value;
+        generateTest('normal');
+    }
+
+    async function generateTest(mode = 'normal') {
+        if (!ensureApiConfigured()) return;
+        const container = document.getElementById('test-container');
+        container.innerHTML = '<div class="loading-box">⏳ 서버에서 시험지를 출제하고 있습니다...</div>';
+        isGraded = false;
+        isShowingWrongOnly = false;
+        currentMode = mode;
+        currentScope = document.getElementById('module-selector').value;
+
+        document.getElementById('btn-filter-wrong').textContent = '❌ 오답 모아보기';
+        document.getElementById('header-total-score').textContent = '';
+
+        const stats = getQuestionStats();
+        try {
+            const res = await callGasPost({
+                action: 'generate',
+                scope: currentScope,
+                mode: mode,
+                stats: stats
+            });
+            if (!res.ok) {
+                if (res.emptyWrong) {
+                    alert(res.error);
+                    if (currentQuestions.length === 0) return generateTest('normal');
+                    return renderQuestions();
+                }
+                throw new Error(res.error || '출제 실패');
+            }
+            currentExamId = res.examId;
+            currentQuestions = res.questions || [];
+            renderQuestions();
+            updateStatusUI();
+            resetTimer();
+            window.scrollTo(0, 0);
+        } catch (err) {
+            container.innerHTML = `<div class="loading-box" style="color:#C53030;">❌ 시험지 생성 실패: ${err.message}</div>`;
+        }
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('test-container');
+        container.innerHTML = '';
+        const stats = getQuestionStats();
+
+        currentQuestions.forEach((q, index) => {
+            const st = stats[q.id];
+            const wrongBadge = (st && st.wrong > 0)
+                ? `<span class="badge-wrong">누적 오답 ${st.wrong}/${st.attempts}회</span>` : '';
+            const modBadge = `<span class="badge-module">${q.moduleName}</span>`;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'question-wrapper';
+            wrapper.id = `q-wrap-${index}`;
+
+            let inputHTML = '';
+            if (q.type === 'ox') {
+                inputHTML = `
+                    <div class="ox-wrap">
+                        <label><input type="radio" name="q${index}" value="O"> ① O</label>
+                        <label><input type="radio" name="q${index}" value="X"> ② X</label>
+                    </div>`;
+            } else if (q.type === 'match') {
+                const selectOpts = q.right.map((rText, rIdx) =>
+                    `<option value="${rIdx}">${KOREAN_NUMS[rIdx]} ${rText}</option>`
+                ).join('');
+                const gridRows = q.left.map((lText, lIdx) => `
+                    <div class="match-left">${CIRCLED_NUMS[lIdx]} ${lText}</div>
+                    <div>→</div>
+                    <div>
+                        <select class="match-select" id="match-${index}-${lIdx}">
+                            <option value="">-- 선택 --</option>
+                            ${selectOpts}
+                        </select>
+                    </div>`).join('');
+                const printRows = q.left.map((lText, lIdx) => `
+                    <tr>
+                        <td style="padding:4px 10px;">${CIRCLED_NUMS[lIdx]} ${lText}</td>
+                        <td style="padding:4px 14px;">• &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; •</td>
+                        <td style="padding:4px 10px;">${KOREAN_NUMS[lIdx]} ${q.right[lIdx]}</td>
+                    </tr>`).join('');
+                inputHTML = `
+                    <div class="match-grid">${gridRows}</div>
+                    <div class="match-print-view"><table>${printRows}</table></div>`;
+            } else if (q.type === 'choice') {
+                inputHTML = q.options.map((opt, oIdx) =>
+                    `<label class="opt-label"><input type="radio" name="q${index}" value="${oIdx}"> ${CIRCLED_NUMS[oIdx]} ${opt}</label>`
+                ).join('');
+            } else if (q.type === 'short') {
+                inputHTML = `<input type="text" class="short-input" id="short-input-${index}" placeholder="정답을 입력하세요">`;
+            } else if (q.type === 'calc') {
+                const unitTxt = q.unit ? `<span class="calc-unit">${q.unit}</span>` : '';
+                inputHTML = `
+                    <div class="calc-box">
+                        <textarea class="calc-process-input" id="calc-proc-${index}" placeholder="○ 계산과정 : (풀이 과정을 메모할 수 있습니다)"></textarea>
+                        <div class="calc-ans-row">
+                            <span style="font-weight:bold;">○ 답 :</span>
+                            <input type="text" id="calc-ans-${index}" placeholder="수치 입력">
+                            ${unitTxt}
+                        </div>
+                    </div>`;
+            }
+
+            wrapper.innerHTML = `
+                <div class="content-area">
+                    <p class="q-header">문제 ${index + 1}) ${q.instruction} ${modBadge}${wrongBadge}</p>
+                    <div class="q-box">${q.q}</div>
+                    <div class="input-area">${inputHTML}</div>
+                    <div class="answer-box" id="answer-box-${index}">
+                        <span class="ans-text"></span>
+                        <div class="answer-exp" style="display:none;"></div>
+                    </div>
+                </div>
+                <div class="score-area">
+                    <span class="type-label">${q.label}</span>
+                    <table>
+                        <tr><th>배점</th><th>득점</th></tr>
+                        <tr><td>${q.score}</td><td class="earned-score" id="earned-${index}"></td></tr>
+                    </table>
+                </div>`;
+            container.appendChild(wrapper);
+        });
+    }
+
+    // ==========================================
+    // ✅ 서버 채점 요청
+    // ==========================================
+    async function gradeTest() {
+        if (currentQuestions.length === 0) return;
+        if (isGraded) {
+            if (!confirm('이미 채점이 완료된 시험지입니다. 다시 채점하시겠습니까? (회차 기록이 추가됩니다)')) return;
+        }
+
+        const btn = document.getElementById('btn-grade');
+        btn.disabled = true;
+        btn.textContent = '⏳ 채점 중...';
+
+        const answers = currentQuestions.map((q, index) => {
+            let value = null;
+            if (q.type === 'ox') {
+                const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                value = checked ? checked.value : null;
+            } else if (q.type === 'match') {
+                value = q.left.map((_, lIdx) => {
+                    const sel = document.getElementById(`match-${index}-${lIdx}`);
+                    return sel && sel.value !== '' ? parseInt(sel.value, 10) : -1;
+                });
+            } else if (q.type === 'choice') {
+                const checked = document.querySelector(`input[name="q${index}"]:checked`);
+                value = checked ? parseInt(checked.value, 10) : -1;
+            } else if (q.type === 'short') {
+                const el = document.getElementById(`short-input-${index}`);
+                value = el ? el.value : '';
+            } else if (q.type === 'calc') {
+                const el = document.getElementById(`calc-ans-${index}`);
+                value = el ? el.value : '';
+            }
+            return { id: q.id, value: value };
+        });
+
+        const studentName = (document.getElementById('student-name').value || '').trim();
+        document.getElementById('header-student').textContent = studentName || ' ';
+        const scopeMod = modulesMeta.find(m => m.id === currentScope);
+        const scopeLabel = currentScope === 'ALL' ? '전체 통합' : (scopeMod ? scopeMod.name : currentScope);
+
+        try {
+            const res = await callGasPost({
+                action: 'grade',
+                examId: currentExamId,
+                studentName: studentName,
+                scopeLabel: scopeLabel,
+                mode: currentMode,
+                answers: answers
+            });
+            if (!res.ok) throw new Error(res.error || '채점 실패');
+
+            const stats = getQuestionStats();
+            (res.results || []).forEach((r, index) => {
+                if (!stats[r.id]) stats[r.id] = { attempts: 0, wrong: 0 };
+                stats[r.id].attempts += 1;
+                if (!r.isCorrect) stats[r.id].wrong += 1;
+
+                const wrapEl = document.getElementById(`q-wrap-${index}`);
+                const earnedEl = document.getElementById(`earned-${index}`);
+                const ansBoxEl = document.getElementById(`answer-box-${index}`);
+                const ansTextEl = ansBoxEl.querySelector('.ans-text');
+                const expEl = ansBoxEl.querySelector('.answer-exp');
+
+                wrapEl.classList.remove('graded-correct', 'graded-wrong');
+                ansBoxEl.classList.remove('is-right');
+                ansBoxEl.classList.add('show');
+
+                if (r.isCorrect) {
+                    wrapEl.classList.add('graded-correct');
+                    earnedEl.textContent = r.earnedScore;
+                    earnedEl.className = 'earned-score correct';
+                    ansBoxEl.classList.add('is-right');
+                    ansTextEl.innerHTML = `⭕ 정답입니다! (정답: ${r.correctDisplay})`;
+                } else {
+                    wrapEl.classList.add('graded-wrong');
+                    earnedEl.textContent = '0';
+                    earnedEl.className = 'earned-score wrong';
+                    ansTextEl.innerHTML = `❌ 오답 (내 답안: ${r.userDisplay} / 정답: ${r.correctDisplay})`;
+                }
+
+                const expLines = [];
+                if (r.process) expLines.push(`[계산과정] ${r.process}`);
+                if (r.exp) expLines.push(`[해설] ${r.exp}`);
+                if (expLines.length > 0) {
+                    expEl.style.display = 'block';
+                    expEl.textContent = expLines.join('\n');
+                }
+            });
+
+            saveQuestionStats(stats);
+
+            const history = getRoundHistory();
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            history.push({
+                round: history.length + 1,
+                date: dateStr,
+                scope: scopeLabel,
+                mode: currentMode === 'wrong_only' ? '오답집중' : '모의고사',
+                score: res.totalScore,
+                maxScore: res.maxScore,
+                correct: res.correctCount,
+                total: currentQuestions.length
+            });
+            saveRoundHistory(history);
+
+            isGraded = true;
+            isTimerPaused = true;
+            document.getElementById('btn-timer-toggle').textContent = '재개';
+            document.getElementById('header-total-score').textContent = `${res.totalScore}점`;
+            updateStatusUI();
+            renderHistoryTable();
+
+            alert(`채점이 완료되었습니다!\n\n총점: ${res.totalScore}점 / ${res.maxScore}점 (${Math.round(res.totalScore / res.maxScore * 100)}%)\n정답: ${res.correctCount}문항 | 오답: ${res.wrongCount}문항`);
+        } catch (err) {
+            alert(`채점 중 오류가 발생했습니다: ${err.message}`);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✅ 답안 제출 및 채점';
+        }
+    }
+
+    // ==========================================
+    // ❌ 오답 모아보기 & 통계 & 인쇄
+    // ==========================================
+    function toggleWrongOnlyFilter() {
+        if (!isGraded) { alert('먼저 [✅ 답안 제출 및 채점]을 완료해 주세요!'); return; }
+        isShowingWrongOnly = !isShowingWrongOnly;
+        const btn = document.getElementById('btn-filter-wrong');
+        let wrongCount = 0;
+
+        currentQuestions.forEach((_, index) => {
+            const wrapEl = document.getElementById(`q-wrap-${index}`);
+            const isWrong = wrapEl.classList.contains('graded-wrong');
+            if (isWrong) wrongCount++;
+            if (isShowingWrongOnly && !isWrong) wrapEl.classList.add('hidden-by-filter');
+            else wrapEl.classList.remove('hidden-by-filter');
+        });
+
+        if (isShowingWrongOnly) {
+            if (wrongCount === 0) {
+                alert('틀린 문제가 없습니다! 만점을 축하합니다 🎉');
+                isShowingWrongOnly = false;
+                currentQuestions.forEach((_, idx) => document.getElementById(`q-wrap-${idx}`).classList.remove('hidden-by-filter'));
+                return;
+            }
+            btn.textContent = `📋 전체 문항 보기 (오답 ${wrongCount}개)`;
+        } else {
+            btn.textContent = '❌ 오답 모아보기';
+        }
+    }
+
+    function updateStatusUI() {
+        const history = getRoundHistory();
+        const stats = getQuestionStats();
+        const totalWrongItems = Object.values(stats).filter(s => s.wrong > 0).length;
+        const m = modulesMeta.find(x => x.id === currentScope);
+        const scopeName = currentScope === 'ALL' ? '전체 10개 NCS 모듈' : (m ? `${m.name} (${m.code})` : currentScope);
+        const modeText = currentMode === 'wrong_only'
+            ? `${scopeName} · 누적 오답 집중 연습 (${currentQuestions.length}문항)`
+            : `${scopeName} · 실전 모의고사 (${currentQuestions.length}문항 / 제한시간 1시간 30분)`;
+
+        document.getElementById('mode-indicator').innerHTML = `현재 모드: <strong>${modeText}</strong>`;
+        document.getElementById('header-scope-text').textContent = `출제 범위: ${scopeName}`;
+
+        const today = new Date();
+        document.getElementById('header-date').textContent = `${today.getFullYear()}.${today.getMonth()+1}.${today.getDate()}`;
+        document.getElementById('header-round').textContent = `${history.length + (isGraded ? 0 : 1)}회차`;
+
+        if (history.length === 0) {
+            document.getElementById('summary-indicator').innerHTML = `누적 응시: 0회 | 누적 오답: ${totalWrongItems}문항`;
+        } else {
+            const avgRate = (history.reduce((acc, h) => acc + (h.score / h.maxScore) * 100, 0) / history.length).toFixed(1);
+            const latest = history[history.length - 1];
+            document.getElementById('summary-indicator').innerHTML =
+                `누적 응시: <strong>${history.length}회</strong> | 최근: <strong>${latest.score}/${latest.maxScore}점</strong> | 평균: <strong>${avgRate}%</strong> | 누적 오답: ${totalWrongItems}문항`;
+        }
+    }
+
+    function toggleHistoryPanel() {
+        const panel = document.getElementById('history-panel');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+        const history = getRoundHistory();
+        const container = document.getElementById('history-content');
+        if (history.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#718096; margin:14px 0;">아직 채점된 응시 기록이 없습니다.</p>';
+            return;
+        }
+        const rowsHTML = history.slice().reverse().map(h => {
+            const pct = Math.round((h.score / h.maxScore) * 100);
+            const passBadge = pct >= 60
+                ? '<span style="color:#2F855A; font-weight:bold;">합격권 (60점 이상)</span>'
+                : '<span style="color:#C53030; font-weight:bold;">보완필요</span>';
+            return `
+                <tr>
+                    <td><strong>${h.round}회차</strong></td>
+                    <td>${h.date}</td>
+                    <td>${h.scope || '-'}</td>
+                    <td>${h.mode}</td>
+                    <td><strong>${h.score}점</strong> / ${h.maxScore}점 (${pct}%)</td>
+                    <td>${h.correct} / ${h.total}문항</td>
+                    <td>${passBadge}</td>
+                </tr>`;
+        }).join('');
+
+        container.innerHTML = `
+            <table class="history-table">
+                <thead><tr><th>회차</th><th>응시 일시</th><th>출제 범위</th><th>모드</th><th>득점 / 만점</th><th>정답 수</th><th>판정</th></tr></thead>
+                <tbody>${rowsHTML}</tbody>
+            </table>`;
+    }
+
+    function resetAllStats() {
+        if (!confirm('누적된 회차별 점수와 오답률 데이터를 모두 초기화하시겠습니까?')) return;
+        localStorage.removeItem(STORAGE_KEY_STATS);
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+        updateStatusUI();
+        renderHistoryTable();
+        alert('모든 학습 통계와 회차 기록이 초기화되었습니다.');
+    }
+
+    function printQuestions() {
+        document.body.classList.remove('print-mode-answers');
+        document.body.classList.add('print-mode-questions');
+        window.print();
+    }
+    function printAnswers() {
+        if (!isGraded) {
+            alert('보안상 정답지는 [✅ 답안 제출 및 채점] 완료 후에 인쇄할 수 있습니다.');
+            return;
+        }
+        document.body.classList.remove('print-mode-questions');
+        document.body.classList.add('print-mode-answers');
+        window.print();
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
