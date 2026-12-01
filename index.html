@@ -246,10 +246,44 @@
             text-align: right;
         }
 
+        .mobile-timer-row {
+            display: none;
+            background: #1A365D;
+            color: #fff;
+            padding: 7px 10px;
+            border-radius: 7px;
+            margin-bottom: 8px;
+            font-size: 12.5px;
+            font-weight: bold;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .mobile-timer-row.warning { background: #C53030; animation: pulse 1.2s infinite; }
+        .mobile-timer-left, .mobile-timer-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         @media (max-width: 1020px) {
-            .main-layout { flex-direction: column; }
+            body { padding: 8px 10px 40px; }
+            .controls { padding: 8px 10px; margin-bottom: 12px; }
+            .mobile-timer-row { display: flex; margin-bottom: 0; }
+            .controls-menu-body { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0; }
+            .controls-menu-body.mobile-open { display: block; }
+            .side-timer-card { display: none; }
+            .layout-toggle-wrap { display: none; }
+            select.module-select { max-width: 100%; width: 100%; font-size: 13px; padding: 6px 8px; }
+            input.student-input { flex: 1; min-width: 120px; font-size: 13px; padding: 6px 8px; }
+            button.ctrl-btn { padding: 6px 9px; font-size: 12px; }
+            .main-layout { flex-direction: column; gap: 14px; }
             .side-panel { width: 100%; position: static; }
             #test-container.two-col { grid-template-columns: 1fr; }
+            .question-wrapper { padding: 12px; margin-bottom: 14px; }
+            .content-area { margin-right: 8px; }
+            .score-area { width: 68px; font-size: 12px; }
         }
 
         .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -501,30 +535,44 @@
 <body>
 
 <div class="controls">
-    <div class="controls-row">
-        <div class="module-select-wrap">
-            <label for="module-selector">📚 출제 범위:</label>
-            <select id="module-selector" class="module-select" onchange="onModuleChange()">
-                <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
-            </select>
-            <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
-            <div class="layout-toggle-wrap">
-                <button type="button" class="layout-btn active" id="btn-layout-1" onclick="setColumnLayout(1)">📄 1단 보기</button>
-                <button type="button" class="layout-btn" id="btn-layout-2" onclick="setColumnLayout(2)">📰 2단 보기</button>
-            </div>
+    <div class="mobile-timer-row js-timer-box" id="mobile-timer-box">
+        <div class="mobile-timer-left">
+            <span>⏱️ 시험시간 1시간 30분</span>
+            <span class="timer-time js-timer-display" style="font-size:15px;">90:00</span>
+        </div>
+        <div class="mobile-timer-right">
+            <span>🕒 <span class="js-clock-display" style="font-family:Consolas,monospace;">--:--:--</span></span>
+            <button class="timer-btn js-timer-toggle" onclick="toggleTimer()">일시정지</button>
+            <button class="timer-btn" onclick="resetTimer()">리셋</button>
+            <button type="button" class="timer-btn" id="btn-mobile-menu" onclick="toggleMobileMenu()">▼ 메뉴</button>
         </div>
     </div>
-    <div class="controls-row">
-        <div class="btn-group">
-            <button class="ctrl-btn" id="btn-new-test" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
-            <button class="ctrl-btn btn-grade" id="btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
-            <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
-            <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
-            <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+    <div class="controls-menu-body" id="controls-menu-body">
+        <div class="controls-row">
+            <div class="module-select-wrap">
+                <label for="module-selector">📚 출제 범위:</label>
+                <select id="module-selector" class="module-select" onchange="onModuleChange()">
+                    <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
+                </select>
+                <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
+                <div class="layout-toggle-wrap">
+                    <button type="button" class="layout-btn active" id="btn-layout-1" onclick="setColumnLayout(1)">📄 1단 보기</button>
+                    <button type="button" class="layout-btn" id="btn-layout-2" onclick="setColumnLayout(2)">📰 2단 보기</button>
+                </div>
+            </div>
         </div>
-        <div class="btn-group">
-            <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
-            <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
+        <div class="controls-row">
+            <div class="btn-group">
+                <button class="ctrl-btn" id="btn-new-test" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
+                <button class="ctrl-btn btn-grade" id="btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
+                <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
+                <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
+                <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+            </div>
+            <div class="btn-group">
+                <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
+                <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
+            </div>
         </div>
     </div>
 </div>
@@ -576,17 +624,17 @@
     </div>
 
     <aside class="side-panel">
-        <div class="side-timer-card" id="timer-box">
+        <div class="side-timer-card js-timer-box" id="timer-box">
             <div class="timer-row-top">
                 <span>⏱️ 시험시간 1시간 30분</span>
-                <span class="timer-time" id="timer-display">90:00</span>
+                <span class="timer-time js-timer-display" id="timer-display">90:00</span>
             </div>
             <div class="timer-row-clock">
                 <span>🕒 현재시간</span>
-                <span id="clock-display" style="font-family:Consolas,monospace; font-weight:bold;">--:--:--</span>
+                <span id="clock-display" class="js-clock-display" style="font-family:Consolas,monospace; font-weight:bold;">--:--:--</span>
             </div>
             <div class="timer-row-btns">
-                <button class="timer-btn" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
+                <button class="timer-btn js-timer-toggle" id="btn-timer-toggle" onclick="toggleTimer()">일시정지</button>
                 <button class="timer-btn" onclick="resetTimer()">리셋</button>
             </div>
         </div>
@@ -666,16 +714,17 @@
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
     function updateTimerDisplay() {
-        const el = document.getElementById('timer-display');
-        const box = document.getElementById('timer-box');
-        el.textContent = formatTime(remainingSec);
-        if (remainingSec <= 600) box.classList.add('warning');
-        else box.classList.remove('warning');
+        const text = formatTime(remainingSec);
+        document.querySelectorAll('.js-timer-display').forEach(el => el.textContent = text);
+        document.querySelectorAll('.js-timer-box').forEach(box => {
+            if (remainingSec <= 600) box.classList.add('warning');
+            else box.classList.remove('warning');
+        });
     }
     function startTimer() {
         clearInterval(timerInterval);
         isTimerPaused = false;
-        document.getElementById('btn-timer-toggle').textContent = '일시정지';
+        document.querySelectorAll('.js-timer-toggle').forEach(btn => btn.textContent = '일시정지');
         timerInterval = setInterval(() => {
             if (isTimerPaused) return;
             if (remainingSec > 0) {
@@ -695,7 +744,8 @@
     }
     function toggleTimer() {
         isTimerPaused = !isTimerPaused;
-        document.getElementById('btn-timer-toggle').textContent = isTimerPaused ? '재개' : '일시정지';
+        const label = isTimerPaused ? '재개' : '일시정지';
+        document.querySelectorAll('.js-timer-toggle').forEach(btn => btn.textContent = label);
     }
 
     // ==========================================
@@ -1109,6 +1159,14 @@
     // ==========================================
     // 🖥️ 1단/2단 보기, 현재시간, 우측 문항박스(OMR)
     // ==========================================
+    function toggleMobileMenu() {
+        const body = document.getElementById('controls-menu-body');
+        const btn = document.getElementById('btn-mobile-menu');
+        if (!body || !btn) return;
+        const isOpen = body.classList.toggle('mobile-open');
+        btn.textContent = isOpen ? '▲ 접기' : '▼ 메뉴';
+    }
+
     function setColumnLayout(cols) {
         const container = document.getElementById('test-container');
         const b1 = document.getElementById('btn-layout-1');
@@ -1125,13 +1183,12 @@
     }
 
     function updateClock() {
-        const el = document.getElementById('clock-display');
-        if (!el) return;
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
         const mm = String(now.getMinutes()).padStart(2, '0');
         const ss = String(now.getSeconds()).padStart(2, '0');
-        el.textContent = `${hh}:${mm}:${ss}`;
+        const txt = `${hh}:${mm}:${ss}`;
+        document.querySelectorAll('.js-clock-display').forEach(el => el.textContent = txt);
     }
 
     function getUserAnswerPreview(q, index) {
