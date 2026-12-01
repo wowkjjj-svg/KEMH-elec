@@ -466,19 +466,114 @@
 
         .short-input { width: 100%; padding: 10px 12px; border: 1px solid #CBD5E0; border-radius: 5px; font-size: 15px; }
 
-        .match-grid {
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 10px 14px;
-            align-items: center;
+        .match-wrap {
             margin-top: 10px;
             background: #F7FAFC;
             padding: 12px 14px;
-            border-radius: 6px;
-            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            border: 1px solid #CBD5E0;
         }
-        .match-left { font-weight: bold; }
-        .match-select { padding: 6px 10px; border: 1px solid #CBD5E0; border-radius: 5px; font-size: 14px; background: #fff; width: 100%; }
+        .match-hint-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #4A5568;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+        .match-reset-btn {
+            padding: 3px 9px;
+            font-size: 11.5px;
+            font-weight: bold;
+            background: #EDF2F7;
+            color: #2D3748;
+            border: 1px solid #CBD5E0;
+            border-radius: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .match-reset-btn:hover { background: #E2E8F0; }
+        .match-board {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 44px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .match-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .match-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 3;
+            min-width: 0;
+        }
+        .match-node {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #fff;
+            border: 1.5px solid #CBD5E0;
+            border-radius: 7px;
+            font-size: 13.5px;
+            cursor: grab;
+            transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+        }
+        .match-node:active { cursor: grabbing; }
+        .match-node.selected {
+            border-color: #3182CE;
+            background: #EBF8FF;
+            box-shadow: 0 0 0 2px rgba(49, 130, 206, 0.25);
+        }
+        .match-node.hover-target {
+            border-color: #38A169;
+            background: #F0FFF4;
+            box-shadow: 0 0 0 2px rgba(56, 161, 105, 0.25);
+        }
+        .match-node.connected {
+            border-color: #4A5568;
+            background: #EDF2F7;
+        }
+        .match-text {
+            flex: 1;
+            min-width: 0;
+            word-break: keep-all;
+            line-height: 1.35;
+        }
+        .match-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #4A5568;
+            background: #fff;
+            flex-shrink: 0;
+            transition: transform 0.12s, background-color 0.12s;
+        }
+        .match-node.connected .match-dot,
+        .match-node.selected .match-dot {
+            background: #3182CE;
+            border-color: #2B6CB0;
+            transform: scale(1.15);
+        }
+        @media (max-width: 600px) {
+            .match-board { gap: 26px; }
+            .match-node { padding: 7px 8px; font-size: 12.5px; }
+        }
         .match-print-view { display: none; margin-top: 10px; }
 
         .calc-box { display: flex; flex-direction: column; gap: 8px; }
@@ -520,7 +615,7 @@
             .print-header { border: none; padding: 0; margin-bottom: 18px; }
             .question-wrapper { padding: 0; border: none !important; background: none !important; margin-bottom: 26px; }
             body.print-mode-questions .answer-box { display: none !important; }
-            body.print-mode-questions .match-grid { display: none !important; }
+            body.print-mode-questions .match-wrap { display: none !important; }
             body.print-mode-questions .match-print-view { display: block !important; }
             body.print-mode-questions .calc-process-input,
             body.print-mode-questions .short-input { border: none; border-bottom: 1px solid #999; border-radius: 0; }
@@ -671,6 +766,8 @@
     let currentScope = 'ALL';
     let isGraded = false;
     let isShowingWrongOnly = false;
+    let matchAnswers = {};
+    const MATCH_COLORS = ['#2B6CB0', '#2F855A', '#D69E2E', '#805AD5'];
 
     const CIRCLED_NUMS = ['①', '②', '③', '④'];
     const KOREAN_NUMS = ['㉠', '㉡', '㉢', '㉣'];
@@ -853,17 +950,16 @@
                         <label><input type="radio" name="q${index}" value="X"> ② X</label>
                     </div>`;
             } else if (q.type === 'match') {
-                const selectOpts = q.right.map((rText, rIdx) =>
-                    `<option value="${rIdx}">${KOREAN_NUMS[rIdx]} ${rText}</option>`
-                ).join('');
-                const gridRows = q.left.map((lText, lIdx) => `
-                    <div class="match-left">${CIRCLED_NUMS[lIdx]} ${lText}</div>
-                    <div>→</div>
-                    <div>
-                        <select class="match-select" id="match-${index}-${lIdx}">
-                            <option value="">-- 선택 --</option>
-                            ${selectOpts}
-                        </select>
+                matchAnswers[index] = new Array(q.left.length).fill(-1);
+                const leftNodes = q.left.map((lText, lIdx) => `
+                    <div class="match-node" data-side="left" data-idx="${lIdx}" id="match-node-${index}-L-${lIdx}">
+                        <span class="match-text"><strong>${CIRCLED_NUMS[lIdx]}</strong> ${lText}</span>
+                        <span class="match-dot" id="match-dot-${index}-L-${lIdx}"></span>
+                    </div>`).join('');
+                const rightNodes = q.right.map((rText, rIdx) => `
+                    <div class="match-node" data-side="right" data-idx="${rIdx}" id="match-node-${index}-R-${rIdx}">
+                        <span class="match-dot" id="match-dot-${index}-R-${rIdx}"></span>
+                        <span class="match-text"><strong>${KOREAN_NUMS[rIdx]}</strong> ${rText}</span>
                     </div>`).join('');
                 const printRows = q.left.map((lText, lIdx) => `
                     <tr>
@@ -872,7 +968,17 @@
                         <td style="padding:4px 10px;">${KOREAN_NUMS[lIdx]} ${q.right[lIdx]}</td>
                     </tr>`).join('');
                 inputHTML = `
-                    <div class="match-grid">${gridRows}</div>
+                    <div class="match-wrap">
+                        <div class="match-hint-bar">
+                            <span>💡 왼쪽 항목에서 오른쪽 항목으로 드래그(또는 클릭)하여 선을 연결하세요.</span>
+                            <button type="button" class="match-reset-btn" onclick="resetMatchQuestion(${index})">↺ 선 지우기</button>
+                        </div>
+                        <div class="match-board" id="match-board-${index}" data-qidx="${index}">
+                            <svg class="match-svg" id="match-svg-${index}"></svg>
+                            <div class="match-col match-col-left">${leftNodes}</div>
+                            <div class="match-col match-col-right">${rightNodes}</div>
+                        </div>
+                    </div>
                     <div class="match-print-view"><table>${printRows}</table></div>`;
             } else if (q.type === 'choice') {
                 inputHTML = q.options.map((opt, oIdx) =>
@@ -912,6 +1018,7 @@
                 </div>`;
             container.appendChild(wrapper);
         });
+        initAllMatchBoards();
     }
 
     // ==========================================
@@ -933,10 +1040,7 @@
                 const checked = document.querySelector(`input[name="q${index}"]:checked`);
                 value = checked ? checked.value : null;
             } else if (q.type === 'match') {
-                value = q.left.map((_, lIdx) => {
-                    const sel = document.getElementById(`match-${index}-${lIdx}`);
-                    return sel && sel.value !== '' ? parseInt(sel.value, 10) : -1;
-                });
+                value = (matchAnswers[index] || new Array(q.left.length).fill(-1)).slice();
             } else if (q.type === 'choice') {
                 const checked = document.querySelector(`input[name="q${index}"]:checked`);
                 value = checked ? parseInt(checked.value, 10) : -1;
@@ -1180,7 +1284,203 @@
             b1.classList.add('active');
             b2.classList.remove('active');
         }
+        requestAnimationFrame(redrawAllMatchLines);
     }
+
+    // ==========================================
+    // 🔗 연결형 마우스/터치 드래그 선 긋기 엔진
+    // ==========================================
+    function getDotCenter(board, dotEl) {
+        const bRect = board.getBoundingClientRect();
+        const dRect = dotEl.getBoundingClientRect();
+        return {
+            x: dRect.left - bRect.left + dRect.width / 2,
+            y: dRect.top - bRect.top + dRect.height / 2
+        };
+    }
+
+    function setMatchConnection(qIdx, leftIdx, rightIdx) {
+        if (!matchAnswers[qIdx]) return;
+        // 1:1 매칭 유지 — 같은 오른쪽 항목에 기존 연결이 있으면 해제
+        for (let i = 0; i < matchAnswers[qIdx].length; i++) {
+            if (matchAnswers[qIdx][i] === rightIdx) matchAnswers[qIdx][i] = -1;
+        }
+        matchAnswers[qIdx][leftIdx] = rightIdx;
+        redrawMatchLines(qIdx);
+        updateOmrPanel();
+    }
+
+    function resetMatchQuestion(qIdx) {
+        if (!matchAnswers[qIdx]) return;
+        matchAnswers[qIdx] = matchAnswers[qIdx].map(() => -1);
+        redrawMatchLines(qIdx);
+        updateOmrPanel();
+    }
+
+    function redrawMatchLines(qIdx) {
+        const board = document.getElementById(`match-board-${qIdx}`);
+        const svg = document.getElementById(`match-svg-${qIdx}`);
+        if (!board || !svg) return;
+        svg.innerHTML = '';
+
+        const ans = matchAnswers[qIdx] || [];
+        // 연결 상태 클래스 갱신
+        board.querySelectorAll('.match-node').forEach(n => n.classList.remove('connected'));
+
+        ans.forEach((rIdx, lIdx) => {
+            if (rIdx < 0) return;
+            const lNode = document.getElementById(`match-node-${qIdx}-L-${lIdx}`);
+            const rNode = document.getElementById(`match-node-${qIdx}-R-${rIdx}`);
+            const lDot = document.getElementById(`match-dot-${qIdx}-L-${lIdx}`);
+            const rDot = document.getElementById(`match-dot-${qIdx}-R-${rIdx}`);
+            if (!lDot || !rDot) return;
+
+            if (lNode) lNode.classList.add('connected');
+            if (rNode) rNode.classList.add('connected');
+
+            const p1 = getDotCenter(board, lDot);
+            const p2 = getDotCenter(board, rDot);
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', p1.x);
+            line.setAttribute('y1', p1.y);
+            line.setAttribute('x2', p2.x);
+            line.setAttribute('y2', p2.y);
+            line.setAttribute('stroke', MATCH_COLORS[lIdx % MATCH_COLORS.length]);
+            line.setAttribute('stroke-width', '3');
+            line.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(line);
+        });
+    }
+
+    function redrawAllMatchLines() {
+        Object.keys(matchAnswers).forEach(qIdx => redrawMatchLines(parseInt(qIdx, 10)));
+    }
+
+    function initAllMatchBoards() {
+        document.querySelectorAll('.match-board').forEach(board => {
+            const qIdx = parseInt(board.dataset.qidx, 10);
+            const svg = document.getElementById(`match-svg-${qIdx}`);
+            let dragState = null; // { side, idx, startX, startY, moved, tempLine }
+            let tapSelected = null; // { side, idx }
+
+            function clearSelections() {
+                board.querySelectorAll('.match-node').forEach(n => n.classList.remove('selected', 'hover-target'));
+            }
+
+            function findOppositeNodeAt(clientX, clientY, targetSide) {
+                const nodes = board.querySelectorAll(`.match-node[data-side="${targetSide}"]`);
+                for (const node of nodes) {
+                    const r = node.getBoundingClientRect();
+                    // 모바일 손가락 터치를 위해 ±10px 여유 영역 허용
+                    if (clientX >= r.left - 10 && clientX <= r.right + 10 &&
+                        clientY >= r.top - 10 && clientY <= r.bottom + 10) {
+                        return node;
+                    }
+                }
+                return null;
+            }
+
+            board.addEventListener('pointerdown', e => {
+                const node = e.target.closest('.match-node');
+                if (!node) return;
+                e.preventDefault();
+                if (board.setPointerCapture) {
+                    try { board.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                const side = node.dataset.side;
+                const idx = parseInt(node.dataset.idx, 10);
+                const dot = node.querySelector('.match-dot');
+                const center = getDotCenter(board, dot);
+
+                const tempLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                tempLine.setAttribute('x1', center.x);
+                tempLine.setAttribute('y1', center.y);
+                tempLine.setAttribute('x2', center.x);
+                tempLine.setAttribute('y2', center.y);
+                tempLine.setAttribute('stroke', side === 'left' ? MATCH_COLORS[idx % MATCH_COLORS.length] : '#3182CE');
+                tempLine.setAttribute('stroke-width', '3');
+                tempLine.setAttribute('stroke-dasharray', '5 4');
+                tempLine.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(tempLine);
+
+                dragState = {
+                    pointerId: e.pointerId,
+                    side, idx,
+                    startClientX: e.clientX,
+                    startClientY: e.clientY,
+                    moved: false,
+                    tempLine
+                };
+            });
+
+            board.addEventListener('pointermove', e => {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                const dx = e.clientX - dragState.startClientX;
+                const dy = e.clientY - dragState.startClientY;
+                if (Math.hypot(dx, dy) > 8) dragState.moved = true;
+
+                const bRect = board.getBoundingClientRect();
+                dragState.tempLine.setAttribute('x2', e.clientX - bRect.left);
+                dragState.tempLine.setAttribute('y2', e.clientY - bRect.top);
+
+                const oppSide = dragState.side === 'left' ? 'right' : 'left';
+                board.querySelectorAll('.match-node.hover-target').forEach(n => n.classList.remove('hover-target'));
+                const hit = findOppositeNodeAt(e.clientX, e.clientY, oppSide);
+                if (hit) hit.classList.add('hover-target');
+            });
+
+            function finishDrag(e) {
+                if (!dragState || e.pointerId !== dragState.pointerId) return;
+                const st = dragState;
+                dragState = null;
+                if (st.tempLine && st.tempLine.parentNode) st.tempLine.parentNode.removeChild(st.tempLine);
+                board.querySelectorAll('.match-node.hover-target').forEach(n => n.classList.remove('hover-target'));
+
+                const oppSide = st.side === 'left' ? 'right' : 'left';
+                if (st.moved) {
+                    // 드래그로 반대편 노드에 놓았을 때
+                    const hit = findOppositeNodeAt(e.clientX, e.clientY, oppSide);
+                    if (hit) {
+                        const oppIdx = parseInt(hit.dataset.idx, 10);
+                        const lIdx = st.side === 'left' ? st.idx : oppIdx;
+                        const rIdx = st.side === 'right' ? st.idx : oppIdx;
+                        tapSelected = null;
+                        clearSelections();
+                        setMatchConnection(qIdx, lIdx, rIdx);
+                    }
+                } else {
+                    // 짧은 클릭/탭 처리 (첫 탭 선택 → 두 번째 탭 연결, 같은 항목 재탭 시 해제)
+                    if (tapSelected && tapSelected.side !== st.side) {
+                        const lIdx = st.side === 'left' ? st.idx : tapSelected.idx;
+                        const rIdx = st.side === 'right' ? st.idx : tapSelected.idx;
+                        tapSelected = null;
+                        clearSelections();
+                        setMatchConnection(qIdx, lIdx, rIdx);
+                    } else if (tapSelected && tapSelected.side === st.side && tapSelected.idx === st.idx) {
+                        tapSelected = null;
+                        clearSelections();
+                    } else {
+                        // 이미 연결된 왼쪽 노드를 단독 탭하면 기존 선 해제 후 선택
+                        if (st.side === 'left' && matchAnswers[qIdx] && matchAnswers[qIdx][st.idx] >= 0) {
+                            matchAnswers[qIdx][st.idx] = -1;
+                            redrawMatchLines(qIdx);
+                            updateOmrPanel();
+                        }
+                        tapSelected = { side: st.side, idx: st.idx };
+                        clearSelections();
+                        const selfNode = document.getElementById(`match-node-${qIdx}-${st.side === 'left' ? 'L' : 'R'}-${st.idx}`);
+                        if (selfNode) selfNode.classList.add('selected');
+                    }
+                }
+            }
+
+            board.addEventListener('pointerup', finishDrag);
+            board.addEventListener('pointercancel', finishDrag);
+        });
+        redrawAllMatchLines();
+    }
+
+    window.addEventListener('resize', redrawAllMatchLines);
 
     function updateClock() {
         const now = new Date();
@@ -1202,10 +1502,7 @@
             return { answered: true, text: CIRCLED_NUMS[parseInt(c.value, 10)] };
         }
         if (q.type === 'match') {
-            const picks = q.left.map((_, lIdx) => {
-                const sel = document.getElementById(`match-${index}-${lIdx}`);
-                return sel && sel.value !== '' ? parseInt(sel.value, 10) : -1;
-            });
+            const picks = matchAnswers[index] || [];
             const filled = picks.filter(v => v >= 0).length;
             if (filled === 0) return { answered: false, text: '미풀이' };
             if (filled < q.left.length) return { answered: false, text: `${filled}/${q.left.length}` };
