@@ -606,6 +606,115 @@
         .answer-box.is-right { color: #276749; background: #F0FFF4; border-left-color: #38A169; }
         .answer-exp { margin-top: 6px; font-weight: normal; color: #2D3748; font-size: 0.94em; white-space: pre-line; }
 
+        /* 1차 / 2차 시험 전환 탭 */
+        .exam-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .exam-tab {
+            padding: 7px 14px;
+            font-size: 13.5px;
+            font-weight: bold;
+            border: 1.5px solid #CBD5E0;
+            border-radius: 7px;
+            background: #EDF2F7;
+            color: #2D3748;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .exam-tab.active {
+            background: #1A365D;
+            color: #fff;
+            border-color: #1A365D;
+        }
+
+        /* 2차 제1과제 (공사 견적 및 산출) */
+        .task2-card {
+            background: #fff;
+            border: 1px solid #CBD5E0;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .task2-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 16.5px;
+            color: #1A365D;
+            border-bottom: 2px solid #E2E8F0;
+            padding-bottom: 7px;
+        }
+        .task2-svg-wrap {
+            width: 100%;
+            overflow-x: auto;
+            background: #fff;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            padding: 10px;
+            text-align: center;
+        }
+        .task2-cond-box {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: #F7FAFC;
+            border: 1px solid #CBD5E0;
+            border-radius: 6px;
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+        .task2-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+            margin-bottom: 14px;
+        }
+        .task2-table th, .task2-table td {
+            border: 1px solid #CBD5E0;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .task2-table th { background: #EDF2F7; color: #2D3748; }
+        .task2-input {
+            width: 100%;
+            min-width: 68px;
+            padding: 5px 6px;
+            border: 1px solid #CBD5E0;
+            border-radius: 4px;
+            text-align: right;
+            font-size: 13px;
+            font-family: Consolas, monospace;
+        }
+        .task2-input.cell-ok { background: #F0FFF4; border-color: #38A169; color: #276749; font-weight: bold; }
+        .task2-input.cell-no { background: #FFF5F5; border-color: #E53E3E; color: #C53030; font-weight: bold; }
+        .cell-ans-hint {
+            display: block;
+            font-size: 11px;
+            color: #C53030;
+            margin-top: 2px;
+            text-align: right;
+            font-weight: bold;
+        }
+        .task2-table-scroll { width: 100%; overflow-x: auto; }
+        .task2-unit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        @media (max-width: 900px) {
+            .task2-unit-grid { grid-template-columns: 1fr; }
+        }
+        .task2-result-banner {
+            padding: 14px 16px;
+            border-radius: 8px;
+            background: #EBF8FF;
+            border-left: 5px solid #3182CE;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
         @media print {
             body { padding: 0; margin: 0; background: #fff; max-width: 100%; }
             .controls, .status-bar, .panel-box, .badge-wrong, .side-panel { display: none !important; }
@@ -643,35 +752,67 @@
         </div>
     </div>
     <div class="controls-menu-body" id="controls-menu-body">
-        <div class="controls-row">
-            <div class="module-select-wrap">
-                <label for="module-selector">📚 출제 범위:</label>
-                <select id="module-selector" class="module-select" onchange="onModuleChange()">
-                    <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
-                </select>
-                <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
-                <div class="layout-toggle-wrap">
-                    <button type="button" class="layout-btn active" id="btn-layout-1" onclick="setColumnLayout(1)">📄 1단 보기</button>
-                    <button type="button" class="layout-btn" id="btn-layout-2" onclick="setColumnLayout(2)">📰 2단 보기</button>
+        <div class="exam-tabs">
+            <button type="button" class="exam-tab active" id="tab-exam1" onclick="switchExamTab('exam1')">📝 1차 필답형 (40문항 · 90분)</button>
+            <button type="button" class="exam-tab" id="tab-exam2" onclick="switchExamTab('exam2')">📐 2차 제1과제 공사 견적 (30분)</button>
+        </div>
+
+        <div id="exam1-controls">
+            <div class="controls-row">
+                <div class="module-select-wrap">
+                    <label for="module-selector">📚 출제 범위:</label>
+                    <select id="module-selector" class="module-select" onchange="onModuleChange()">
+                        <option value="ALL">전체 10개 모듈 통합 모의고사 (40문항 / 1시간 30분)</option>
+                    </select>
+                    <input type="text" id="student-name" class="student-input" placeholder="학번 / 이름 (선택)">
+                    <div class="layout-toggle-wrap">
+                        <button type="button" class="layout-btn active" id="btn-layout-1" onclick="setColumnLayout(1)">📄 1단 보기</button>
+                        <button type="button" class="layout-btn" id="btn-layout-2" onclick="setColumnLayout(2)">📰 2단 보기</button>
+                    </div>
+                </div>
+            </div>
+            <div class="controls-row">
+                <div class="btn-group">
+                    <button class="ctrl-btn" id="btn-new-test" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
+                    <button class="ctrl-btn btn-grade" id="btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
+                    <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
+                    <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
+                    <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+                </div>
+                <div class="btn-group">
+                    <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
+                    <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
                 </div>
             </div>
         </div>
-        <div class="controls-row">
-            <div class="btn-group">
-                <button class="ctrl-btn" id="btn-new-test" onclick="generateTest('normal')">🔄 새 시험지 생성</button>
-                <button class="ctrl-btn btn-grade" id="btn-grade" onclick="gradeTest()">✅ 답안 제출 및 채점</button>
-                <button class="ctrl-btn btn-wrong-filter" id="btn-filter-wrong" onclick="toggleWrongOnlyFilter()">❌ 오답 모아보기</button>
-                <button class="ctrl-btn btn-wrong-practice" onclick="generateTest('wrong_only')">🎯 누적 오답 집중 연습</button>
-                <button class="ctrl-btn btn-history" onclick="toggleHistoryPanel()">📊 회차별 점수/통계</button>
+
+        <div id="exam2-controls" style="display:none;">
+            <div class="controls-row">
+                <div class="module-select-wrap">
+                    <label for="task2-pattern">📐 도면 패턴:</label>
+                    <select id="task2-pattern" class="module-select" onchange="generateTask2()">
+                        <option value="random">🎲 전체 랜덤 (치수·회로·단가 자동 변동)</option>
+                        <option value="pattern1">패턴 1 · 사무실 기본 전등형</option>
+                        <option value="pattern2">패턴 2 · 전등 + 벽부 콘센트 혼합형</option>
+                        <option value="pattern3">패턴 3 · 3열 다분기 확장형</option>
+                    </select>
+                    <input type="text" id="student-name-t2" class="student-input" placeholder="학번 / 이름 (선택)">
+                </div>
             </div>
-            <div class="btn-group">
-                <button class="ctrl-btn btn-print-q" onclick="printQuestions()">🖨️ 문제지만 인쇄</button>
-                <button class="ctrl-btn btn-print-a" onclick="printAnswers()">🖨️ 정답지만 인쇄</button>
+            <div class="controls-row">
+                <div class="btn-group">
+                    <button class="ctrl-btn" onclick="generateTask2()">🔄 새 모의과제 생성</button>
+                    <button class="ctrl-btn btn-grade" id="btn-grade-t2" onclick="gradeTask2()">✅ 2차 1과제 제출 및 채점</button>
+                </div>
+                <div class="btn-group">
+                    <button class="ctrl-btn btn-print-q" onclick="window.print()">🖨️ 문제지/답안지 인쇄</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<div id="exam1-workspace">
 <div class="status-bar">
     <span id="mode-indicator">현재 모드: 서버 연결 중...</span>
     <span id="summary-indicator">누적 응시: 0회</span>
@@ -743,6 +884,40 @@
         </div>
     </aside>
 </div>
+</div>
+
+<div id="task2-workspace" style="display:none;">
+    <div class="main-layout">
+        <div class="main-content" id="task2-content">
+            <div class="loading-box">⏳ 2차 제1과제 모의과제를 생성하고 있습니다...</div>
+        </div>
+        <aside class="side-panel">
+            <div class="side-timer-card js-timer-box" id="timer-box-t2">
+                <div class="timer-row-top">
+                    <span>⏱️ 시험시간 30분</span>
+                    <span class="timer-time js-timer-display">30:00</span>
+                </div>
+                <div class="timer-row-clock">
+                    <span>🕒 현재시간</span>
+                    <span class="js-clock-display" style="font-family:Consolas,monospace; font-weight:bold;">--:--:--</span>
+                </div>
+                <div class="timer-row-btns">
+                    <button class="timer-btn js-timer-toggle" onclick="toggleTimer()">일시정지</button>
+                    <button class="timer-btn" onclick="resetTimer()">리셋</button>
+                </div>
+            </div>
+            <div class="omr-card">
+                <div class="omr-header"><span>📌 작성 요령</span></div>
+                <div style="font-size:12.5px; color:#4A5568; line-height:1.55;">
+                    1. <b>수량산출서</b>는 할증 없는 <b>순수량</b> 기입 (기구 중심 기준)<br>
+                    2. <b>일위대가표</b> 재료 수량은 배관·배선 <b>1.1</b>, 박스류 <b>1</b> 적용<br>
+                    3. <b>공구손료</b>는 노무비의 <b>3%</b> (수량 0.03)<br>
+                    4. <b>순공사비 내역서</b>는 순수량 × 일위대가 단가
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
 
 <script>
     // =====================================================================
@@ -751,10 +926,12 @@
     // =====================================================================
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxquX4hinYseuKPHEoEk4-ZPVWUKZbYZ8GBJswXkkYM1ZAWVlI8m6t9ytqQh92j6H8R/exec";
 
-    const EXAM_DURATION_SEC = 90 * 60;
-    let remainingSec = EXAM_DURATION_SEC;
+    let activeExamTab = 'exam1';
+    let currentDurationSec = 90 * 60;
+    let remainingSec = currentDurationSec;
     let timerInterval = null;
     let isTimerPaused = false;
+    let task2State = { taskId: '', spec: null, items: [], graded: false };
 
     const STORAGE_KEY_STATS = 'elec_ind_eng_cbt_stats_v1';
     const STORAGE_KEY_HISTORY = 'elec_ind_eng_cbt_history_v1';
@@ -835,7 +1012,7 @@
         }, 1000);
     }
     function resetTimer() {
-        remainingSec = EXAM_DURATION_SEC;
+        remainingSec = currentDurationSec;
         updateTimerDisplay();
         startTimer();
     }
@@ -1575,6 +1752,360 @@
         updateClock();
         setInterval(updateClock, 1000);
     });
+
+    // ==========================================
+    // 📐 1차 / 2차 제1과제 전환 및 동적 SVG·견적 채점
+    // ==========================================
+    function switchExamTab(tab) {
+        activeExamTab = tab;
+        const isT2 = (tab === 'exam2');
+        document.getElementById('tab-exam1').classList.toggle('active', !isT2);
+        document.getElementById('tab-exam2').classList.toggle('active', isT2);
+        document.getElementById('exam1-controls').style.display = isT2 ? 'none' : 'block';
+        document.getElementById('exam2-controls').style.display = isT2 ? 'block' : 'none';
+        document.getElementById('exam1-workspace').style.display = isT2 ? 'none' : 'block';
+        document.getElementById('task2-workspace').style.display = isT2 ? 'block' : 'none';
+
+        currentDurationSec = isT2 ? (30 * 60) : (90 * 60);
+        const mobLabel = document.querySelector('#mobile-timer-box .mobile-timer-left span:first-child');
+        if (mobLabel) mobLabel.textContent = isT2 ? '⏱️ 시험시간 30분' : '⏱️ 시험시간 1시간 30분';
+        resetTimer();
+
+        if (isT2 && !task2State.taskId) {
+            generateTask2();
+        }
+    }
+
+    function renderTask2Svg(spec) {
+        const W = spec.widthMm;
+        const D = spec.depthMm;
+        const padL = 75, padT = 65, padR = 55, padB = 55;
+        const drawW = 540;
+        const scale = drawW / W;
+        const drawD = D * scale;
+        const svgW = padL + drawW + padR;
+        const svgH = padT + drawD + padB;
+
+        const mx = spec.mx * scale;
+        const my = spec.my * scale;
+        const dx = spec.dx * scale;
+        const dy = spec.dy * scale;
+
+        const rowYs = [];
+        if (spec.rows === 2) {
+            rowYs.push(padT + my);
+            rowYs.push(padT + drawD - my);
+        } else {
+            rowYs.push(padT + my);
+            rowYs.push(padT + my + dy);
+            rowYs.push(padT + drawD - my);
+        }
+        const colXs = [];
+        for (let c = 0; c < spec.cols; c++) colXs.push(padL + mx + c * dx);
+
+        let linesHtml = '';
+        let lightsHtml = '';
+        let slashHtml = '';
+
+        function drawSlashes(x1, y1, x2, y2, count) {
+            const cx = (x1 + x2) / 2;
+            const cy = (y1 + y2) / 2;
+            const isVert = Math.abs(x1 - x2) < 1;
+            for (let k = 0; k < count; k++) {
+                const off = (k - (count - 1) / 2) * 5;
+                if (isVert) {
+                    slashHtml += `<line x1="${cx - 6}" y1="${cy + off + 3}" x2="${cx + 6}" y2="${cy + off - 3}" stroke="#1A202C" stroke-width="1.4"/>`;
+                } else {
+                    slashHtml += `<line x1="${cx + off - 3}" y1="${cy + 6}" x2="${cx + off + 3}" y2="${cy - 6}" stroke="#1A202C" stroke-width="1.4"/>`;
+                }
+            }
+        }
+
+        // 행별 수평 배관
+        rowYs.forEach(y => {
+            linesHtml += `<line x1="${colXs[0]}" y1="${y}" x2="${colXs[colXs.length - 1]}" y2="${y}" stroke="#1A202C" stroke-width="2"/>`;
+        });
+        // 우측열 세로 배관
+        const lastX = colXs[colXs.length - 1];
+        linesHtml += `<line x1="${lastX}" y1="${rowYs[0]}" x2="${lastX}" y2="${rowYs[rowYs.length - 1]}" stroke="#1A202C" stroke-width="2"/>`;
+        drawSlashes(lastX, rowYs[0], lastX, rowYs[1], 2);
+
+        // 스위치 배관 (하단 우측 등기구 -> 하단 벽)
+        const botY = rowYs[rowYs.length - 1];
+        const wallBotY = padT + drawD;
+        const wallRightX = padL + drawW;
+        linesHtml += `<line x1="${lastX}" y1="${botY}" x2="${lastX}" y2="${wallBotY}" stroke="#1A202C" stroke-width="2"/>`;
+        drawSlashes(lastX, botY, lastX, wallBotY, spec.swCircuits);
+
+        // 스위치 심볼 (●●●)
+        let swDots = '';
+        for (let s = 0; s < spec.swCircuits; s++) {
+            const sx = lastX + (s - (spec.swCircuits - 1) / 2) * 7;
+            swDots += `<circle cx="${sx}" cy="${wallBotY}" r="3" fill="#1A202C"/>`;
+        }
+
+        // 분전반 배관 및 심볼 (패턴3은 중앙우측, 패턴1/2는 하단우측 -> 우측 벽)
+        const panelY = (spec.rows === 3) ? rowYs[1] : botY;
+        linesHtml += `<line x1="${lastX}" y1="${panelY}" x2="${wallRightX}" y2="${panelY}" stroke="#1A202C" stroke-width="2"/>`;
+        drawSlashes(lastX, panelY, wallRightX, panelY, 2);
+        const panelHtml = `<rect x="${wallRightX - 12}" y="${panelY - 12}" width="12" height="24" fill="#fff" stroke="#1A202C" stroke-width="1.8"/>
+                           <polygon points="${wallRightX - 12},${panelY + 12} ${wallRightX},${panelY - 12} ${wallRightX},${panelY + 12}" fill="#1A202C"/>`;
+
+        // 패턴2: 좌측 하단 콘센트
+        let outletHtml = '';
+        if (spec.hasOutlet) {
+            const firstX = colXs[0];
+            linesHtml += `<line x1="${firstX}" y1="${botY}" x2="${firstX}" y2="${wallBotY}" stroke="#1A202C" stroke-width="2"/>`;
+            drawSlashes(firstX, botY, firstX, wallBotY, 2);
+            outletHtml = `<circle cx="${firstX}" cy="${wallBotY}" r="5.5" fill="#fff" stroke="#1A202C" stroke-width="1.8"/>
+                          <line x1="${firstX - 2}" y1="${wallBotY}" x2="${firstX - 2}" y2="${wallBotY + 5}" stroke="#1A202C" stroke-width="1.5"/>
+                          <line x1="${firstX + 2}" y1="${wallBotY}" x2="${firstX + 2}" y2="${wallBotY + 5}" stroke="#1A202C" stroke-width="1.5"/>
+                          <text x="${firstX}" y="${wallBotY + 18}" font-size="10" text-anchor="middle" fill="#2D3748">콘센트</text>`;
+        }
+
+        // 등기구 원(○)
+        rowYs.forEach(y => {
+            colXs.forEach(x => {
+                lightsHtml += `<circle cx="${x}" cy="${y}" r="8" fill="#fff" stroke="#1A202C" stroke-width="2"/>`;
+            });
+        });
+
+        // 출입문 (우측 하단)
+        const doorX = wallRightX - 36;
+        const doorHtml = `<line x1="${doorX}" y1="${wallBotY}" x2="${doorX}" y2="${wallBotY + 26}" stroke="#718096" stroke-width="1.3"/>
+                          <path d="M ${doorX} ${wallBotY + 26} A 26 26 0 0 0 ${doorX + 26} ${wallBotY}" fill="none" stroke="#718096" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+
+        // 치수선 (상단 가로 + 좌측 세로)
+        let dimHtml = '';
+        // 전체 가로
+        dimHtml += `<line x1="${padL}" y1="20" x2="${wallRightX}" y2="20" stroke="#4A5568" stroke-width="1"/>
+                    <text x="${padL + drawW / 2}" y="15" font-size="11" font-weight="bold" text-anchor="middle" fill="#1A202C">${W}</text>`;
+        // 세부 가로
+        const xStops = [padL, ...colXs, wallRightX];
+        const xVals = [spec.mx, ...Array(spec.cols - 1).fill(spec.dx), spec.mx];
+        for (let i = 0; i < xVals.length; i++) {
+            const xA = xStops[i], xB = xStops[i + 1];
+            dimHtml += `<line x1="${xA}" y1="40" x2="${xB}" y2="40" stroke="#4A5568" stroke-width="1"/>
+                        <line x1="${xA}" y1="35" x2="${xA}" y2="45" stroke="#4A5568" stroke-width="1"/>
+                        <text x="${(xA + xB) / 2}" y="36" font-size="10.5" text-anchor="middle" fill="#2D3748">${xVals[i]}</text>`;
+        }
+        dimHtml += `<line x1="${wallRightX}" y1="35" x2="${wallRightX}" y2="45" stroke="#4A5568" stroke-width="1"/>`;
+
+        // 전체 세로
+        dimHtml += `<line x1="20" y1="${padT}" x2="20" y2="${wallBotY}" stroke="#4A5568" stroke-width="1"/>
+                    <text x="14" y="${padT + drawD / 2}" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90 14 ${padT + drawD / 2})" fill="#1A202C">${D}</text>`;
+        // 세부 세로
+        const yStops = [padT, ...rowYs, wallBotY];
+        const yVals = (spec.rows === 2) ? [spec.my, spec.dy * 2, spec.my] : [spec.my, spec.dy, spec.dy, spec.my];
+        for (let j = 0; j < yVals.length; j++) {
+            const yA = yStops[j], yB = yStops[j + 1];
+            dimHtml += `<line x1="45" y1="${yA}" x2="45" y2="${yB}" stroke="#4A5568" stroke-width="1"/>
+                        <line x1="40" y1="${yA}" x2="50" y2="${yA}" stroke="#4A5568" stroke-width="1"/>
+                        <text x="39" y="${(yA + yB) / 2}" font-size="10.5" text-anchor="middle" transform="rotate(-90 39 ${(yA + yB) / 2})" fill="#2D3748">${yVals[j]}</text>`;
+        }
+        dimHtml += `<line x1="40" y1="${wallBotY}" x2="50" y2="${wallBotY}" stroke="#4A5568" stroke-width="1"/>`;
+
+        return `<svg viewBox="0 0 ${svgW} ${svgH}" style="max-width:680px; width:100%; height:auto;">
+            ${dimHtml}
+            <rect x="${padL}" y="${padT}" width="${drawW}" height="${drawD}" fill="#fff" stroke="#1A202C" stroke-width="3"/>
+            ${linesHtml}
+            ${slashHtml}
+            ${lightsHtml}
+            ${swDots}
+            ${panelHtml}
+            ${outletHtml}
+            ${doorHtml}
+            <text x="${lastX}" y="${wallBotY + 18}" font-size="10" text-anchor="middle" fill="#2D3748">${spec.swCircuits}회로 S/W</text>
+            <text x="${wallRightX + 6}" y="${panelY + 4}" font-size="10" text-anchor="start" fill="#2D3748">분전반</text>
+        </svg>`;
+    }
+
+    async function generateTask2() {
+        if (!ensureApiConfigured()) return;
+        const container = document.getElementById('task2-content');
+        container.innerHTML = '<div class="loading-box">⏳ 2차 제1과제 랜덤 도면 및 조건을 생성하고 있습니다...</div>';
+        const pat = document.getElementById('task2-pattern').value;
+
+        try {
+            const res = await callGasPost({ action: 'generate_task2', pattern: pat });
+            if (!res.ok) throw new Error(res.error || '생성 실패');
+            task2State = { taskId: res.taskId, spec: res.spec, items: res.items, graded: false };
+            renderTask2Workspace();
+            resetTimer();
+        } catch (err) {
+            container.innerHTML = `<div class="loading-box" style="color:#C53030;">❌ 과제 생성 실패: ${err.message}</div>`;
+        }
+    }
+
+    function renderTask2Workspace() {
+        const { spec, items } = task2State;
+        const container = document.getElementById('task2-content');
+
+        const qtyRows = items.map((it, idx) => `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${it.name}</td>
+                <td>${it.spec}</td>
+                <td>${it.unit}</td>
+                <td><input type="text" class="task2-input" id="t2-qty_${it.key}" placeholder="순수량"></td>
+            </tr>`).join('');
+
+        const unitCards = items.map((it, idx) => `
+            <div style="border:1px solid #CBD5E0; border-radius:8px; padding:10px; background:#F8FAFC;">
+                <div style="font-weight:bold; font-size:13px; margin-bottom:6px; color:#1A365D;">
+                    ${CIRCLED_NUMS[idx] || (idx + 1)} ${it.name} (${it.spec}, ${it.unit})
+                    <div style="font-weight:normal; font-size:12px; color:#4A5568;">재료 단가: ${it.matPrice.toLocaleString()}원/${it.unit} · 내선전공 소요인공: ${it.laborQty}인/${it.unit}</div>
+                </div>
+                <table class="task2-table" style="margin:0; background:#fff;">
+                    <thead><tr><th>품명</th><th>규격</th><th>수량</th><th>단가</th><th>금액</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>1. 재료비</td><td>${it.spec}</td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_matQty" placeholder="1 또는 1.1"></td>
+                            <td>${it.matPrice.toLocaleString()}</td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_matAmt" placeholder="금액"></td>
+                        </tr>
+                        <tr>
+                            <td>2. 노무비</td><td>내선전공</td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_laborQty" placeholder="품"></td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_laborPrice" placeholder="단가"></td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_laborAmt" placeholder="금액"></td>
+                        </tr>
+                        <tr>
+                            <td>3. 공구손료</td><td>노무비의 3%</td>
+                            <td>0.03</td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_toolPrice" placeholder="노무비"></td>
+                            <td><input type="text" class="task2-input" id="t2-up_${it.key}_toolAmt" placeholder="금액"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>`).join('');
+
+        const estRows = items.map((it, idx) => `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${it.name}</td>
+                <td>${it.spec}</td>
+                <td><input type="text" class="task2-input" id="t2-est_${it.key}_qty" placeholder="수량"></td>
+                <td>${it.unit}</td>
+                <td><input type="text" class="task2-input" id="t2-est_${it.key}_matAmt" placeholder="재료비 금액"></td>
+                <td><input type="text" class="task2-input" id="t2-est_${it.key}_labAmt" placeholder="노무비 금액"></td>
+                <td><input type="text" class="task2-input" id="t2-est_${it.key}_toolAmt" placeholder="공구손료 금액"></td>
+                <td><input type="text" class="task2-input" id="t2-est_${it.key}_sum" placeholder="합계"></td>
+            </tr>`).join('');
+
+        container.innerHTML = `
+            <div id="task2-result-area"></div>
+            <div class="task2-card">
+                <h3>[제1과제 공사 견적 및 산출] ${spec.patternTitle}</h3>
+                <p style="font-size:13.5px; margin:0 0 10px 0;">※ 주어진 도면, 조건 및 단가를 참고하여 <strong>수량산출서, 일위대가표, 순공사비 내역서</strong>를 작성하시오. (도면 단위: mm)</p>
+                <div class="task2-svg-wrap">${renderTask2Svg(spec)}</div>
+                <div class="task2-cond-box">
+                    <strong>&lt; 조 건 &gt;</strong><br>
+                    - 사무실의 층고는 <strong>${spec.ceilingH} m</strong>이고, 분전반 및 스위치${spec.hasOutlet ? '·콘센트' : ''}의 중심부는 바닥에서 <strong>${spec.instH} m</strong> 높이에 설치한다.<br>
+                    - 전선관은 <strong>16 mm 후강전선관</strong>이며, 천장 슬라브 및 벽체 콘크리트 매입 배관이다.<br>
+                    - <strong>4방출 이상의 콘크리트 박스는 4각 박스</strong>를, 3방출 이하는 8각 박스를 적용한다.<br>
+                    - 배선은 <strong>절연전선(HFIX) 2.5SQ</strong>로 하며(보호도체 생략), 가닥수는 도면의 빗금 표시에 따른다(미표기 구간은 2가닥).<br>
+                    - 노무비 단가는 <strong>내선전공 ${spec.laborWage.toLocaleString()}원</strong>으로 한다.<br>
+                    - 수량 산출은 <strong>기구의 중심까지</strong>로 하며, 옥내 배관 및 배선의 <strong>재료할증은 10%</strong>를 가산한다.
+                </div>
+            </div>
+
+            <div class="task2-card">
+                <h3>1) 수량산출서 (순수량 산출)</h3>
+                <div class="task2-table-scroll">
+                    <table class="task2-table">
+                        <thead><tr><th>번호</th><th>품명</th><th>규격</th><th>단위</th><th>수량 (순수량)</th></tr></thead>
+                        <tbody>${qtyRows}</tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="task2-card">
+                <h3>2) 공종별 일위대가표 (단위: 원 / 재료 수량은 1기준, 배관·배선 할증 10% 반영)</h3>
+                <div class="task2-unit-grid">${unitCards}</div>
+            </div>
+
+            <div class="task2-card">
+                <h3>3) 순공사비 내역서 (단위: 원)</h3>
+                <div class="task2-table-scroll">
+                    <table class="task2-table">
+                        <thead>
+                            <tr><th>항목</th><th>공종</th><th>규격</th><th>수량</th><th>단위</th><th>재료비 금액</th><th>노무비 금액</th><th>공구손료 금액</th><th>합계</th></tr>
+                        </thead>
+                        <tbody>
+                            ${estRows}
+                            <tr style="background:#EDF2F7; font-weight:bold;">
+                                <td colspan="8">순공사비 총합계</td>
+                                <td><input type="text" class="task2-input" id="t2-est_total_sum" placeholder="총합계"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    async function gradeTask2() {
+        if (!task2State.taskId) return;
+        const btn = document.getElementById('btn-grade-t2');
+        btn.disabled = true;
+        btn.textContent = '⏳ 채점 중...';
+
+        const answers = {};
+        document.querySelectorAll('[id^="t2-"]').forEach(el => {
+            const key = el.id.replace(/^t2-/, '');
+            answers[key] = el.value;
+        });
+
+        const studentName = (document.getElementById('student-name-t2').value || '').trim();
+        try {
+            const res = await callGasPost({
+                action: 'grade_task2',
+                taskId: task2State.taskId,
+                studentName: studentName,
+                patternTitle: task2State.spec ? task2State.spec.patternTitle : '',
+                answers: answers
+            });
+            if (!res.ok) throw new Error(res.error || '채점 실패');
+
+            // 기존 힌트 제거
+            document.querySelectorAll('.cell-ans-hint').forEach(h => h.remove());
+            Object.keys(res.cellResults || {}).forEach(cellKey => {
+                const r = res.cellResults[cellKey];
+                const el = document.getElementById('t2-' + cellKey);
+                if (!el) return;
+                el.classList.remove('cell-ok', 'cell-no');
+                el.classList.add(r.ok ? 'cell-ok' : 'cell-no');
+                if (!r.ok) {
+                    const hint = document.createElement('span');
+                    hint.className = 'cell-ans-hint';
+                    hint.textContent = `정답: ${Number(r.expected).toLocaleString()}`;
+                    el.parentNode.appendChild(hint);
+                }
+            });
+
+            const resArea = document.getElementById('task2-result-area');
+            resArea.innerHTML = `
+                <div class="task2-result-banner">
+                    <strong>✅ 채점 결과: ${res.score}점 / 100점</strong> (${res.correctCells} / ${res.totalCells}칸 정답)
+                    <div style="margin-top:8px; font-size:13px; color:#2D3748; line-height:1.6;">
+                        • <strong>배관 산출근거</strong>: ${res.explains.pipe}<br>
+                        • <strong>배선 산출근거</strong>: ${res.explains.wire}<br>
+                        • <strong>박스 산출근거</strong>: ${res.explains.box}
+                    </div>
+                </div>`;
+            task2State.graded = true;
+            isTimerPaused = true;
+            document.querySelectorAll('.js-timer-toggle').forEach(b => b.textContent = '재개');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+            alert('채점 오류: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '✅ 2차 1과제 제출 및 채점';
+        }
+    }
 
     window.onload = initApp;
 </script>
